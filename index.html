@@ -1,32 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Code Generator</title>
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='%23F4D35E' stroke='%2318181B' stroke-width='5'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%2318181B'/%3E%3Crect x='36' y='16' width='12' height='12' fill='%2318181B'/%3E%3Crect x='16' y='36' width='12' height='12' fill='%2318181B'/%3E%3Crect x='36' y='36' width='12' height='12' fill='%237C90DB'/%3E%3C/svg%3E"
-  />
-  <meta
-    name="description"
-    content="Generate custom QR codes right in your browser from a single smart input. Add geometric vector marks or your own cropped logo, customize colors, and export as PNG, SVG, or PDF."
-  />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='%23F4D35E' stroke='%2318181B' stroke-width='5'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%2318181B'/%3E%3Crect x='36' y='16' width='12' height='12' fill='%2318181B'/%3E%3Crect x='16' y='36' width='12' height='12' fill='%2318181B'/%3E%3Crect x='36' y='36' width='12' height='12' fill='%237C90DB'/%3E%3C/svg%3E" />
+  <meta name="description"
+    content="Generate custom QR codes right in your browser from a single smart input. Add geometric vector marks or your own cropped logo, customize colors, and export as PNG, SVG, or PDF." />
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
 
   <!-- CropperJS -->
-  <link
-    href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"
-    rel="stylesheet"
-  />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
   <!-- QRCode -->
@@ -396,11 +388,11 @@
 
     /* Upload Drop Zone */
     .drop-zone {
-      margin-top: 14px;
+      margin-top: 24px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 13px 15px;
+      gap: 14px;
+      padding: 16px 18px;
       border-radius: var(--radius-sm);
       border: 2px dashed var(--border);
       background: var(--surface-alt);
@@ -482,7 +474,7 @@
 
     /* Slider */
     .slider-wrap {
-      margin-top: 14px;
+      margin-top: 22px;
     }
 
     .slider-head {
@@ -860,6 +852,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="page">
     <header class="header">
@@ -880,14 +873,14 @@
         </div>
         <div>
           <h1>QR Code Generator</h1>
-          <p>Paste any link, note, email, phone number, or Wi-Fi string in one box.</p>
+          <p>Paste any link, text or note get your QR.</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <span class="tag-pill">Local only</span>
         <button id="darkModeToggle" class="toggle-btn" type="button" aria-label="Toggle dark mode">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
           <span id="themeLabel">Dark</span>
@@ -904,29 +897,26 @@
             <span id="detectBadge" class="detect-badge mono">URL</span>
           </div>
 
-          <textarea
-            id="contentInput"
-            aria-label="QR code content"
-            placeholder="Paste a URL, write plain text, or enter an email, phone number, or WIFI: string..."
-          >https://github.com/Sushanth-Patel</textarea>
+          <textarea id="contentInput" aria-label="QR code content"
+            placeholder="Enter a URL, text, email, or phone number">https://github.com/Sushanth-Patel</textarea>
 
-          <div class="hint-row">
-            <span class="hint-text">Works with example.com, hello@site.com, +91 98765 43210, WIFI: strings, or plain text.</span>
+          <div class="hint-row" id="hintRow" style="justify-content: flex-end;">
             <button type="button" id="clearContentBtn" class="clear-link">Clear</button>
           </div>
         </div>
 
         <div class="block">
           <div class="block-head">
-            <h2 class="block-title"><span class="step-badge" style="background: var(--accent-2);">2</span> Center Mark or Logo</h2>
-            <span class="hint-text">Geometric vector art</span>
+            <h2 class="block-title"><span class="step-badge" style="background: var(--accent-2);">2</span> Center Mark
+              or Logo</h2>
           </div>
 
           <div class="marks-grid" id="marksGrid" aria-label="Geometric center marks"></div>
 
           <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload custom logo image">
             <div class="drop-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
@@ -958,7 +948,8 @@
 
         <div class="block">
           <div class="block-head">
-            <h2 class="block-title"><span class="step-badge" style="background: var(--accent-3);">3</span> Style &amp; Caption</h2>
+            <h2 class="block-title"><span class="step-badge" style="background: var(--accent-3);">3</span> Style &amp;
+              Caption</h2>
           </div>
 
           <div class="palettes" id="palettes" aria-label="Color presets"></div>
@@ -972,14 +963,10 @@
               </div>
             </div>
 
-            <button
-              class="swap-btn"
-              type="button"
-              id="swapColorsBtn"
-              aria-label="Swap foreground and background colors"
-              title="Swap colors"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button class="swap-btn" type="button" id="swapColorsBtn" aria-label="Swap foreground and background colors"
+              title="Swap colors">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="17 1 21 5 17 9" />
                 <path d="M3 11V9a4 4 0 0 1 4-4h14" />
                 <polyline points="7 23 3 19 7 15" />
@@ -1022,11 +1009,13 @@
           <!-- Clean geometric Soft Neobrutalist empty state -->
           <div class="empty-state hidden" id="emptyState">
             <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect x="18" y="18" width="84" height="84" rx="14" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 6" opacity="0.55" />
+              <rect x="18" y="18" width="84" height="84" rx="14" fill="none" stroke="currentColor" stroke-width="3"
+                stroke-dasharray="8 6" opacity="0.55" />
               <rect x="30" y="30" width="22" height="22" rx="4" fill="#F4D35E" stroke="#18181B" stroke-width="3" />
               <rect x="68" y="30" width="22" height="22" rx="4" fill="#7C90DB" stroke="#18181B" stroke-width="3" />
               <rect x="30" y="68" width="22" height="22" rx="4" fill="#84A98C" stroke="#18181B" stroke-width="3" />
-              <polygon points="79,68 90,90 68,90" fill="#F28482" stroke="#18181B" stroke-width="3" stroke-linejoin="round" />
+              <polygon points="79,68 90,90 68,90" fill="#F28482" stroke="#18181B" stroke-width="3"
+                stroke-linejoin="round" />
             </svg>
             <span id="emptyMessage">Type or paste something on the left to generate a QR code.</span>
           </div>
@@ -1046,7 +1035,8 @@
     <footer class="footer">
       <span>Built by Sushanth Patel</span>
       <span>/</span>
-      <a href="https://github.com/Sushanth-Patel/QR-Code-Generator/issues" target="_blank" rel="noreferrer">Issues &amp; Ideas</a>
+      <a href="https://github.com/Sushanth-Patel/QR-Code-Generator/issues" target="_blank" rel="noreferrer">Issues &amp;
+        Ideas</a>
       <span>/</span>
       <a href="https://github.com/Sushanth-Patel" target="_blank" rel="noreferrer">GitHub</a>
       <span>/</span>
@@ -1140,6 +1130,8 @@
     let renderTimer = null;
 
     const contentInput = document.getElementById("contentInput");
+    const hintRow = document.getElementById("hintRow");
+    const clearContentBtn = document.getElementById("clearContentBtn");
     const detectBadge = document.getElementById("detectBadge");
     const qrCanvas = document.getElementById("qrCanvas");
     const qrFrame = document.getElementById("qrFrame");
@@ -1371,9 +1363,14 @@
       copyPngBtn.disabled = !enabled;
     }
 
+    function updateClearVisibility() {
+      hintRow.style.display = contentInput.value.trim().length > 0 ? "flex" : "none";
+    }
+
     async function renderPreview() {
       const { type, payload } = parseSmartContent(contentInput.value);
       lastPayload = payload;
+      updateClearVisibility();
       detectBadge.textContent = type === "EMPTY" ? "Waiting" : type;
       detectBadge.classList.toggle("empty", type === "EMPTY");
       qrFrame.style.background = bgColor.value;
@@ -1413,10 +1410,14 @@
       }, 2600);
     }
 
-    contentInput.addEventListener("input", scheduleRender);
+    contentInput.addEventListener("input", () => {
+      updateClearVisibility();
+      scheduleRender();
+    });
     captionInput.addEventListener("input", scheduleRender);
-    document.getElementById("clearContentBtn").addEventListener("click", () => {
+    clearContentBtn.addEventListener("click", () => {
       contentInput.value = "";
+      updateClearVisibility();
       contentInput.focus();
       scheduleRender();
     });
@@ -1595,7 +1596,7 @@
     const storedTheme = localStorage.getItem("darkMode");
     applyTheme(
       storedTheme === "on" ||
-        (storedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches),
+      (storedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches),
     );
 
     darkToggle.addEventListener("click", () => {
@@ -1609,4 +1610,5 @@
     renderPreview();
   </script>
 </body>
+
 </html>
