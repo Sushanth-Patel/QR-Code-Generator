@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QR Code Generator</title>
+
+  <!-- CropperJS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+  <!-- QRCode -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f0f0f0;
+      --card-bg: white;
+      --text: #333;
+      --accent: #007BFF;
+    }
+    body.dark {
+      --bg: #121212;
+      --card-bg: #1e1e1e;
+      --text: #fff;
+      --accent: #00BFFF;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.3s all;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 1rem;
+    }
+    .card {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    label {
+      font-weight: bold;
+      margin-top: 1rem;
+      display: block;
+    }
+    input[type="text"], input[type="file"], button, input[type="range"] {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      box-sizing: border-box;
+    }
+    .inline-color {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .inline-color div {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .drop-zone {
+      border: 2px dashed var(--accent);
+      padding: 1rem;
+      text-align: center;
+      border-radius: 8px;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .drop-zone.dragover {
+      background: rgba(0, 123, 255, 0.1);
+    }
+    #preview, #qrcode {
+      text-align: center;
+      margin-top: 1rem;
+    }
+    canvas {
+      max-width: 100%;
+    }
+    #cropperModal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    #cropperContainer {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 10px;
+      max-width: 400px;
+      max-height: 500px;
+      overflow: auto;
+    }
+    #cropperImage {
+      max-width: 100%;
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .btn-group a, .btn-group button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-group a:hover, .btn-group button:hover {
+      filter: brightness(90%);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    #darkModeToggle {
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    @media (max-width: 600px) {
+      .inline-color {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="top-bar">
+        <h1>QR Code Generator</h1>
+        <div id="darkModeToggle">🌙 Toggle Dark Mode</div>
+      </div>
+
+      <label for="text">Enter URL:</label>
+      <input type="text" id="text" placeholder="https://example.com" />
+
+      <label>Upload Image/Logo:</label>
+      <div class="drop-zone" id="dropZone">Drop your logo here or click to upload</div>
+      <input type="file" id="logoInput" accept="image/*" style="display: none;" />
+      <div id="preview"></div>
+      <button id="removeLogoBtn" style="display:none;">Remove Logo</button>
+
+      <label for="logoSizeRange">Logo Size (% of QR): <span id="logoSizeDisplay">20%</span></label>
+      <input type="range" id="logoSizeRange" min="10" max="50" value="20" />
+
+      <div class="inline-color">
+        <div>
+          <label for="fgColor">Foreground color:</label>
+          <input type="color" id="fgColor" value="#000000" />
+        </div>
+        <div>
+          <label for="bgColor">Background color:</label>
+          <input type="color" id="bgColor" value="#ffffff" />
+        </div>
+      </div>
+
+      <button onclick="generateQRCode()">Generate QR Code</button>
+
+      <div id="qrcode"></div>
+      <div class="btn-group">
+        <a id="downloadBtn" href="#" download="qr-with-logo.png" style="display:none;">Download PNG</a>
+        <button id="downloadPDFBtn" style="display:none;" onclick="downloadPDF()">Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cropper Modal -->
+  <div id="cropperModal">
+    <div id="cropperContainer">
+      <img id="cropperImage" src="" />
+      <div class="btn-group">
+        <button onclick="applyCrop()">Crop</button>
+        <button onclick="closeCropper()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cropper;
+    let croppedLogo = null;
+
+    const cropperModal = document.getElementById("cropperModal");
+    const cropperImage = document.getElementById("cropperImage");
+    const logoInput = document.getElementById("logoInput");
+    const dropZone = document.getElementById("dropZone");
+    const preview = document.getElementById("preview");
+    const removeLogoBtn = document.getElementById("removeLogoBtn");
+
+    dropZone.addEventListener("click", () => logoInput.click());
+    dropZone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      const file = e.dataTransfer.files[0];
+      if (file) handleLogo(file);
+    });
+    logoInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (file) handleLogo(file);
+    });
+
+    function handleLogo(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        cropperImage.src = e.target.result;
+        cropperModal.style.display = "flex";
+        if (cropper) cropper.destroy();
+        cropper = new Cropper(cropperImage, {
+          aspectRatio: 1,
+          viewMode: 1,
+          autoCropArea: 1
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyCrop() {
+      const canvas = cropper.getCroppedCanvas({ width: 300, height: 300 });
+      croppedLogo = new Image();
+      croppedLogo.src = canvas.toDataURL("image/png");
+      croppedLogo.onload = () => {
+        preview.innerHTML = "<strong>Logo Preview:</strong><br>";
+        preview.appendChild(croppedLogo);
+        removeLogoBtn.style.display = "inline-block";
+      };
+      closeCropper();
+    }
+
+    function closeCropper() {
+      if (cropper) cropper.destroy();
+      cropperModal.style.display = "none";
+    }
+
+    document.getElementById("logoSizeRange").addEventListener("input", () => {
+      document.getElementById("logoSizeDisplay").innerText =
+        document.getElementById("logoSizeRange").value + "%";
+    });
+
+    removeLogoBtn.addEventListener("click", () => {
+      croppedLogo = null;
+      preview.innerHTML = "";
+      removeLogoBtn.style.display = "none";
+    });
+
+    function generateQRCode() {
+      const text = document.getElementById("text").value.trim();
+      const qrContainer = document.getElementById("qrcode");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const pdfBtn = document.getElementById("downloadPDFBtn");
+      const fgColor = document.getElementById("fgColor").value;
+      const bgColor = document.getElementById("bgColor").value;
+
+      if (!text.startsWith("http")) {
+        alert("Enter a valid URL starting with https://");
+        return;
+      }
+
+      qrContainer.innerHTML = "";
+      downloadBtn.style.display = "none";
+      pdfBtn.style.display = "none";
+
+      const canvas = document.createElement("canvas");
+      const percent = parseInt(document.getElementById("logoSizeRange").value, 10) / 100;
+      const maxSafePercent = 0.3;
+      const finalPercent = Math.min(percent, maxSafePercent);
+
+      QRCode.toCanvas(canvas, text, {
+        errorCorrectionLevel: 'H',
+        width: 400,
+        color: {
+          dark: fgColor,
+          light: bgColor
+        }
+      }, function (err) {
+        if (err) return console.error(err);
+        if (croppedLogo) {
+          const ctx = canvas.getContext("2d");
+          const logoSize = canvas.width * finalPercent;
+          const x = (canvas.width - logoSize) / 2;
+          const y = (canvas.height - logoSize) / 2;
+          ctx.drawImage(croppedLogo, x, y, logoSize, logoSize);
+        }
+        qrContainer.appendChild(canvas);
+        downloadBtn.href = canvas.toDataURL("image/png");
+        downloadBtn.style.display = "inline-block";
+        pdfBtn.style.display = "inline-block";
+      });
+    }
+
+    async function downloadPDF() {
+      const canvas = document.querySelector("#qrcode canvas");
+      if (!canvas) return alert("Generate a QR code first.");
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF();
+      const imgData = canvas.toDataURL("image/png");
+      pdf.addImage(imgData, "PNG", 20, 20, 170, 170);
+      pdf.save("qr-code.pdf");
+    }
+
+    const toggle = document.getElementById("darkModeToggle");
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("darkMode", document.body.classList.contains("dark") ? "on" : "off");
+    });
+
+    if (localStorage.getItem("darkMode") === "on") {
+      document.body.classList.add("dark");
+    }
+  </script>
+<!-- Footer -->
+<div style="text-align: center; margin-top: 2rem; font-size: 0.9rem; color: var(--text); opacity: 0.85;">
+  <p>👋 Made with passion by <strong>Sushanth Patel</strong></p>
+  <p>
+    💡 Have ideas or feedback? 
+    <a href="mailto:sushanthpatel32@mail.com?subject=QR%20Code%20Tool%20Feedback" 
+       style="color: var(--accent); text-decoration: none;">
+       Suggest an Improvement
+    </a>
+  </p>
+  <p>
+    🐙 Explore more on 
+    <a href="https://github.com/Sushanth-Patel" target="_blank" 
+       style="color: var(--accent); text-decoration: none;">
+       GitHub
+    </a>
+  </p>
+</div>
+</body>
+</html>
