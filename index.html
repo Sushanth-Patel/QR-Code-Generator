@@ -7,18 +7,18 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='%234F46E5'/%3E%3Crect x='15' y='15' width='14' height='14' rx='3' fill='%23fff'/%3E%3Crect x='35' y='15' width='14' height='14' rx='3' fill='%23fff'/%3E%3Crect x='15' y='35' width='14' height='14' rx='3' fill='%23fff'/%3E%3Crect x='37' y='37' width='10' height='10' rx='3' fill='%23FDE047'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='%23F4D35E' stroke='%2318181B' stroke-width='5'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%2318181B'/%3E%3Crect x='36' y='16' width='12' height='12' fill='%2318181B'/%3E%3Crect x='16' y='36' width='12' height='12' fill='%2318181B'/%3E%3Crect x='36' y='36' width='12' height='12' fill='%237C90DB'/%3E%3C/svg%3E"
   />
   <meta
     name="description"
-    content="Generate custom QR codes right in your browser for URLs, text, Wi-Fi, email, and phone numbers. Add fun built-in icons or your own cropped logo, customize colors, and export as PNG, SVG, or PDF."
+    content="Generate custom QR codes right in your browser from a single smart input. Add geometric vector marks or your own cropped logo, customize colors, and export as PNG, SVG, or PDF."
   />
 
-  <!-- Fonts with clean system fallbacks -->
+  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
     rel="stylesheet"
   />
 
@@ -38,48 +38,45 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f6f7fb;
-      --bg-dot: #dfe3ee;
-      --surface: #ffffff;
-      --surface-muted: #f1f3f9;
-      --border: #e2e6f0;
-      --text: #151823;
-      --text-muted: #5a6275;
-      --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --accent-soft: #eef2ff;
-      --accent-text: #ffffff;
-      --warn-bg: #fff7ed;
-      --warn-border: #fdba74;
-      --warn-text: #9a3412;
-      --ok-bg: #ecfdf5;
-      --ok-text: #065f46;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-lg: 0 20px 45px -20px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.04);
-      --radius: 20px;
-      --radius-sm: 12px;
+      --bg: #f6f2ea;
+      --bg-grid: rgba(24, 24, 27, 0.06);
+      --surface: #fffdf8;
+      --surface-alt: #efe9dc;
+      --ink: #18181b;
+      --muted: #52525b;
+      --border: #18181b;
+      --shadow: #18181b;
+      --accent: #f4d35e;
+      --accent-2: #7c90db;
+      --accent-3: #84a98c;
+      --accent-4: #f28482;
+      --accent-ink: #18181b;
+      --warn-bg: #fde8d7;
+      --warn-ink: #7c2d12;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --bw: 2.5px;
+      --sh: 5px 5px 0px var(--shadow);
+      --sh-sm: 3px 3px 0px var(--shadow);
     }
 
     body.dark {
       color-scheme: dark;
-      --bg: #0f1117;
-      --bg-dot: #232836;
-      --surface: #171b26;
-      --surface-muted: #202635;
-      --border: #2c3447;
-      --text: #f3f5fa;
-      --text-muted: #98a2b8;
-      --accent: #4f46e5;
-      --accent-hover: #6366f1;
-      --accent-soft: rgba(129, 140, 248, 0.16);
-      --accent-text: #ffffff;
-      --warn-bg: rgba(251, 146, 60, 0.12);
-      --warn-border: rgba(251, 146, 60, 0.45);
-      --warn-text: #fdba74;
-      --ok-bg: rgba(52, 211, 153, 0.14);
-      --ok-text: #6ee7b7;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-      --shadow-lg: 0 24px 55px -20px rgba(0, 0, 0, 0.65);
+      --bg: #15151a;
+      --bg-grid: rgba(244, 240, 230, 0.055);
+      --surface: #1e1e25;
+      --surface-alt: #282832;
+      --ink: #f4f0e6;
+      --muted: #a6a29a;
+      --border: #e5dfd1;
+      --shadow: #3f3d4c;
+      --accent: #f4d35e;
+      --accent-2: #8fa3ef;
+      --accent-3: #8ab894;
+      --accent-4: #f29694;
+      --accent-ink: #15151a;
+      --warn-bg: #3b2416;
+      --warn-ink: #fdba74;
     }
 
     * {
@@ -89,18 +86,24 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--text);
+      font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
       background-color: var(--bg);
-      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
-      background-size: 22px 22px;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
     }
 
     .page {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 20px 48px;
+      padding: 28px 20px 52px;
     }
 
     /* Header */
@@ -109,7 +112,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -118,31 +122,35 @@
       gap: 14px;
     }
 
-    .mascot {
-      width: 54px;
-      height: 54px;
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      border: var(--bw) solid var(--border);
+      background: var(--accent);
+      box-shadow: var(--sh-sm);
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
-      filter: drop-shadow(0 6px 12px rgba(79, 70, 229, 0.22));
-      animation: float 4s ease-in-out infinite;
     }
 
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-4px) rotate(2deg); }
+    .brand-mark svg {
+      width: 30px;
+      height: 30px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-      font-weight: 800;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.15;
+      line-height: 1.05;
     }
 
     .brand p {
-      margin: 3px 0 0;
-      font-size: 0.9rem;
-      color: var(--text-muted);
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
     }
 
     .header-actions {
@@ -151,279 +159,269 @@
       gap: 10px;
     }
 
-    .pill-badge {
+    .tag-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: var(--ok-bg);
-      color: var(--ok-text);
+      border: 2px solid var(--border);
+      background: var(--accent-3);
+      color: var(--accent-ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0px var(--shadow);
       white-space: nowrap;
     }
 
-    .icon-btn {
+    .toggle-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 9px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
       background: var(--surface);
-      color: var(--text);
+      color: var(--ink);
       font-family: inherit;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+      box-shadow: var(--sh-sm);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
 
-    .icon-btn:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
+    .toggle-btn:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0px var(--shadow);
     }
 
-    .icon-btn svg {
-      width: 17px;
-      height: 17px;
+    .toggle-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px var(--shadow);
     }
 
-    /* Main Layout */
+    .toggle-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Studio Grid */
     .studio {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.9fr);
-      gap: 22px;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.88fr);
+      gap: 24px;
       align-items: start;
     }
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: var(--bw) solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
-      box-shadow: var(--shadow-lg);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
+      box-shadow: var(--sh);
     }
 
-    .section {
-      padding: 18px 0;
-      border-top: 1px solid var(--border);
+    .block {
+      padding: 20px 0;
+      border-top: 2px dashed rgba(128, 124, 114, 0.35);
     }
 
-    .section:first-child {
+    .block:first-child {
       padding-top: 0;
       border-top: none;
     }
 
-    .section:last-child {
+    .block:last-child {
       padding-bottom: 0;
     }
 
-    .section-title {
+    .block-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 0 0 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      background: var(--surface-muted);
-      padding: 5px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-    }
-
-    .tab {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 9px 6px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .tab:hover {
-      color: var(--text);
-    }
-
-    .tab.active {
-      background: var(--surface);
-      color: var(--accent);
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* Form Controls */
-    .field {
+      gap: 12px;
       margin-bottom: 12px;
     }
 
-    .field:last-child {
-      margin-bottom: 0;
+    .block-title {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
-    label.field-label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text);
+    .detect-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--accent-2);
+      color: var(--accent-ink);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
 
-    input[type="text"],
-    input[type="url"],
-    input[type="email"],
-    input[type="tel"],
-    input[type="password"],
+    .detect-badge.empty {
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    /* Single Smart Input */
     textarea,
-    select {
+    input[type="text"] {
       width: 100%;
-      padding: 11px 13px;
+      padding: 13px 14px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--text);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
       font-family: inherit;
-      font-size: 0.94rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-
-    select {
-      appearance: none;
-      padding-right: 36px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, box-shadow 0.12s ease;
     }
 
     textarea {
+      min-height: 92px;
       resize: vertical;
-      min-height: 76px;
+      line-height: 1.45;
     }
 
-    input:focus,
     textarea:focus,
-    select:focus,
+    input[type="text"]:focus,
     button:focus-visible,
     a:focus-visible {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
       outline: none;
+      background: var(--surface);
+      box-shadow: 3px 3px 0px var(--accent-2);
     }
 
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    .checkbox-row {
+    .hint-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
       margin-top: 8px;
-      font-size: 0.86rem;
-      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .clear-link {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
     }
 
-    .checkbox-row input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
+    .clear-link:hover {
+      color: var(--ink);
     }
 
-    /* Fun Figures Grid */
-    .stickers-grid {
+    /* Geometric Marks Grid */
+    .marks-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
 
-    .sticker-btn {
+    .mark-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 10px 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--text-muted);
+      gap: 5px;
+      padding: 11px 6px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
       font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+      box-shadow: 2px 2px 0px var(--shadow);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
     }
 
-    .sticker-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-      transform: translateY(-2px);
+    .mark-btn:hover {
+      background: var(--surface);
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--shadow);
     }
 
-    .sticker-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
+    .mark-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--shadow);
     }
 
-    .sticker-btn svg {
-      width: 26px;
-      height: 26px;
+    .mark-btn svg {
+      width: 28px;
+      height: 28px;
     }
 
-    /* Drop zone */
+    /* Upload Drop Zone */
     .drop-zone {
+      margin-top: 14px;
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 14px 16px;
-      border: 1.5px dashed var(--border);
-      border-radius: 14px;
-      background: var(--surface-muted);
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed var(--border);
+      background: var(--surface-alt);
       cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: background-color 0.15s ease;
     }
 
     .drop-zone:hover,
     .drop-zone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      background: var(--surface);
     }
 
-    .drop-zone svg {
-      width: 24px;
-      height: 24px;
-      color: var(--accent);
+    .drop-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: var(--accent-2);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
     }
 
@@ -434,132 +432,142 @@
 
     .drop-zone span {
       display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      font-size: 0.77rem;
+      color: var(--muted);
     }
 
-    .logo-preview-bar {
+    .logo-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-top: 10px;
       padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
     }
 
-    .logo-preview-bar.visible {
+    .logo-bar.visible {
       display: flex;
     }
 
-    .logo-preview-info {
+    .logo-bar-left {
       display: flex;
       align-items: center;
       gap: 10px;
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    .logo-preview-info img {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+    .logo-bar img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
       object-fit: cover;
-      border: 1px solid var(--border);
     }
 
-    .text-btn {
-      border: none;
-      background: transparent;
-      color: #ef4444;
+    .remove-btn {
+      border: 2px solid var(--border);
+      background: var(--accent-4);
+      color: var(--accent-ink);
       font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-
-    .text-btn:hover {
-      background: rgba(239, 68, 68, 0.1);
     }
 
     /* Slider */
     .slider-wrap {
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .slider-head {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
-      font-weight: 600;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 700;
       margin-bottom: 6px;
     }
 
-    .mono {
-      font-family: "JetBrains Mono", monospace;
+    .slider-val {
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.76rem;
     }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--accent);
+      accent-color: var(--accent-2);
       cursor: pointer;
     }
 
-    /* Colors */
+    /* Palettes & Colors */
     .palettes {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .palette-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 7px;
+      padding: 6px 11px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--text);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
       font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      box-shadow: 2px 2px 0px var(--shadow);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
 
     .palette-chip:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
+      background: var(--surface);
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--shadow);
     }
 
     .swatch-dot {
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      border: 1.5px solid rgba(148, 163, 184, 0.55);
+      border: 2px solid var(--border);
     }
 
-    .color-controls {
+    .color-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       gap: 10px;
       align-items: end;
     }
 
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
     .color-box {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
     }
 
     .color-box input[type="color"] {
@@ -576,37 +584,39 @@
     }
 
     .color-box input[type="color"]::-webkit-color-swatch {
-      border: 1.5px solid rgba(148, 163, 184, 0.55);
-      border-radius: 7px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
     }
 
     .swap-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.2s ease;
+      box-shadow: 2px 2px 0px var(--shadow);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .swap-btn:hover {
-      border-color: var(--accent);
-      transform: rotate(180deg);
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--shadow);
     }
 
     .contrast-warn {
       display: none;
       margin-top: 10px;
       padding: 9px 12px;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
       background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
+      color: var(--warn-ink);
       font-size: 0.8rem;
       font-weight: 600;
     }
@@ -618,8 +628,7 @@
     /* Preview Column */
     .preview-card {
       position: sticky;
-      top: 20px;
-      text-align: center;
+      top: 22px;
     }
 
     .preview-stage {
@@ -629,54 +638,56 @@
       justify-content: center;
       min-height: 320px;
       padding: 24px;
-      border-radius: 16px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
       margin-bottom: 16px;
     }
 
     .qr-frame {
       display: none;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      border-radius: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2.5px solid var(--border);
       background: #ffffff;
-      box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.22);
+      box-shadow: var(--sh-sm);
       max-width: 100%;
     }
 
     .qr-frame.visible {
-      display: inline-flex;
+      display: inline-block;
     }
 
     .qr-frame canvas {
       display: block;
       width: 100%;
-      max-width: 260px;
+      max-width: 264px;
       height: auto;
-      border-radius: 8px;
+      border-radius: 4px;
     }
 
     .empty-state {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      color: var(--text-muted);
+      text-align: center;
+      gap: 12px;
+      color: var(--muted);
       font-size: 0.9rem;
+      font-weight: 600;
     }
 
     .empty-state svg {
-      width: 132px;
-      height: 112px;
+      width: 108px;
+      height: 108px;
     }
 
     .empty-state.hidden {
       display: none;
     }
 
-    .actions-grid {
+    /* Action Buttons */
+    .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
@@ -688,51 +699,52 @@
       justify-content: center;
       gap: 8px;
       padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--text);
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
       font-family: inherit;
       font-size: 0.88rem;
       font-weight: 700;
-      text-decoration: none;
       cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      box-shadow: var(--sh-sm);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      border-color: var(--accent);
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0px var(--shadow);
     }
 
-    .btn:disabled,
-    .btn.disabled {
-      opacity: 0.48;
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px var(--shadow);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
-      pointer-events: none;
+      box-shadow: none;
     }
 
     .btn-primary {
       grid-column: span 2;
       background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
+      color: var(--accent-ink);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: transparent;
-    }
-
-    .btn svg {
-      width: 17px;
-      height: 17px;
+    .btn-secondary {
+      grid-column: span 2;
+      background: var(--accent-2);
+      color: var(--accent-ink);
     }
 
     .status-note {
       margin: 12px 0 0;
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
       min-height: 18px;
     }
 
@@ -745,31 +757,14 @@
       gap: 12px;
       margin-top: 32px;
       font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .footer a {
-      color: var(--accent);
-      text-decoration: none;
+      color: var(--muted);
       font-weight: 600;
     }
 
-    .footer a:hover {
+    .footer a {
+      color: var(--ink);
       text-decoration: underline;
-    }
-
-    .fun-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      margin-top: 28px;
-      opacity: 0.72;
-    }
-
-    .fun-strip svg {
-      width: 26px;
-      height: 26px;
+      text-underline-offset: 3px;
     }
 
     /* Cropper Modal */
@@ -778,8 +773,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(15, 17, 23, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 15, 20, 0.7);
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -791,26 +785,28 @@
 
     #cropperContainer {
       background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
+      color: var(--ink);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--sh);
       padding: 20px;
-      border-radius: 18px;
       width: 100%;
       max-width: 440px;
-      box-shadow: var(--shadow-lg);
     }
 
     #cropperContainer h2 {
       margin: 0 0 12px;
       font-size: 1.05rem;
+      letter-spacing: -0.02em;
     }
 
     .crop-stage {
       max-height: 320px;
       overflow: hidden;
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
       margin-bottom: 14px;
-      background: var(--surface-muted);
+      background: var(--surface-alt);
     }
 
     #cropperImage {
@@ -834,36 +830,32 @@
         position: static;
       }
 
-      .pill-badge {
+      .tag-pill {
         display: none;
       }
     }
 
     @media (max-width: 540px) {
       .page {
-        padding: 16px 14px 36px;
+        padding: 18px 14px 40px;
       }
 
       .card {
         padding: 18px;
       }
 
-      .tabs {
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .stickers-grid {
-        grid-template-columns: repeat(5, 1fr);
+      .marks-grid {
         gap: 6px;
       }
 
-      .sticker-btn {
-        padding: 8px 2px;
-        font-size: 0.66rem;
+      .mark-btn {
+        padding: 9px 2px;
+        font-size: 0.68rem;
       }
 
-      .field-row {
-        grid-template-columns: 1fr;
+      .color-row {
+        grid-template-columns: 1fr auto 1fr;
+        gap: 8px;
       }
     }
   </style>
@@ -872,29 +864,30 @@
   <div class="page">
     <header class="header">
       <div class="brand">
-        <!-- Original copyright-free inline SVG mascot -->
-        <svg class="mascot" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="6" y="10" width="52" height="46" rx="14" fill="#4F46E5" />
-          <rect x="13" y="17" width="14" height="14" rx="4" fill="#FFFFFF" />
-          <rect x="17" y="21" width="6" height="6" rx="2" fill="#1E1B4B" />
-          <rect x="37" y="17" width="14" height="14" rx="4" fill="#FFFFFF" />
-          <rect x="41" y="21" width="6" height="6" rx="2" fill="#1E1B4B" />
-          <path d="M23 41C26.2 45 37.8 45 41 41" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round" />
-          <circle cx="15" cy="36" r="3" fill="#FCA5A5" opacity="0.9" />
-          <circle cx="49" cy="36" r="3" fill="#FCA5A5" opacity="0.9" />
-          <circle cx="32" cy="7" r="4" fill="#FDE047" />
-          <rect x="30.5" y="7" width="3" height="5" fill="#FDE047" />
-        </svg>
+        <div class="brand-mark" aria-hidden="true">
+          <!-- Original geometric Soft Neobrutalist brand emblem -->
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="12" height="12" rx="2" fill="#18181B" />
+            <rect x="6" y="6" width="6" height="6" fill="#F4D35E" />
+            <rect x="21" y="3" width="12" height="12" rx="2" fill="#18181B" />
+            <rect x="24" y="6" width="6" height="6" fill="#FFFFFF" />
+            <rect x="3" y="21" width="12" height="12" rx="2" fill="#18181B" />
+            <rect x="6" y="24" width="6" height="6" fill="#FFFFFF" />
+            <rect x="21" y="21" width="6" height="6" fill="#18181B" />
+            <rect x="27" y="27" width="6" height="6" fill="#7C90DB" />
+            <rect x="21" y="29" width="4" height="4" fill="#18181B" />
+          </svg>
+        </div>
         <div>
           <h1>QR Code Generator</h1>
-          <p>Instant custom QR codes with fun built-in icons, logo cropping, and local export.</p>
+          <p>Paste any link, note, email, phone number, or Wi-Fi string in one box.</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <span class="pill-badge">100% browser-only</span>
-        <button id="darkModeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span class="tag-pill">Local only</span>
+        <button id="darkModeToggle" class="toggle-btn" type="button" aria-label="Toggle dark mode">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
           <span id="themeLabel">Dark</span>
@@ -903,140 +896,90 @@
     </header>
 
     <main class="studio">
-      <!-- Controls -->
-      <section class="card" aria-label="QR code controls">
-        <div class="section">
-          <div class="section-title"><span>1. Content</span></div>
-          <div class="tabs" role="tablist" aria-label="QR content type">
-            <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="url">URL</button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="text">Text</button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="wifi">Wi-Fi</button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="email">Email</button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="phone">Phone</button>
+      <!-- Left: Controls -->
+      <section class="card" aria-label="QR code settings">
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title"><span class="step-badge">1</span> Content</h2>
+            <span id="detectBadge" class="detect-badge mono">URL</span>
           </div>
 
-          <div class="panel active" id="panel-url">
-            <div class="field">
-              <label class="field-label" for="urlInput">Website URL</label>
-              <input id="urlInput" type="url" value="https://github.com/Sushanth-Patel" placeholder="https://example.com" />
-            </div>
-          </div>
+          <textarea
+            id="contentInput"
+            aria-label="QR code content"
+            placeholder="Paste a URL, write plain text, or enter an email, phone number, or WIFI: string..."
+          >https://github.com/Sushanth-Patel</textarea>
 
-          <div class="panel" id="panel-text">
-            <div class="field">
-              <label class="field-label" for="textInput">Plain Text</label>
-              <textarea id="textInput" placeholder="Write a message, note, or code..."></textarea>
-            </div>
-          </div>
-
-          <div class="panel" id="panel-wifi">
-            <form onsubmit="return false" autocomplete="off">
-              <div class="field-row">
-                <div class="field">
-                  <label class="field-label" for="wifiSsid">Network Name (SSID)</label>
-                  <input id="wifiSsid" type="text" autocomplete="off" placeholder="MyHomeWiFi" />
-                </div>
-                <div class="field">
-                  <label class="field-label" for="wifiAuth">Security</label>
-                  <select id="wifiAuth">
-                    <option value="WPA">WPA / WPA2</option>
-                    <option value="WEP">WEP</option>
-                    <option value="nopass">No Password</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label class="field-label" for="wifiPass">Password</label>
-                <input id="wifiPass" type="password" autocomplete="new-password" placeholder="Wi-Fi password" />
-              </div>
-              <label class="checkbox-row">
-                <input id="wifiHidden" type="checkbox" />
-                Hidden network
-              </label>
-            </form>
-          </div>
-
-          <div class="panel" id="panel-email">
-            <div class="field">
-              <label class="field-label" for="emailTo">Recipient Email</label>
-              <input id="emailTo" type="email" placeholder="hello@example.com" />
-            </div>
-            <div class="field">
-              <label class="field-label" for="emailSubject">Subject (optional)</label>
-              <input id="emailSubject" type="text" placeholder="Quick question" />
-            </div>
-            <div class="field">
-              <label class="field-label" for="emailBody">Message (optional)</label>
-              <textarea id="emailBody" placeholder="Hi there..."></textarea>
-            </div>
-          </div>
-
-          <div class="panel" id="panel-phone">
-            <div class="field">
-              <label class="field-label" for="phoneInput">Phone Number</label>
-              <input id="phoneInput" type="tel" placeholder="+91 98765 43210" />
-            </div>
+          <div class="hint-row">
+            <span class="hint-text">Works with example.com, hello@site.com, +91 98765 43210, WIFI: strings, or plain text.</span>
+            <button type="button" id="clearContentBtn" class="clear-link">Clear</button>
           </div>
         </div>
 
-        <!-- Fun figures + custom logo -->
-        <div class="section">
-          <div class="section-title">
-            <span>2. Fun Figure or Logo</span>
-            <span style="font-size: 0.72rem; text-transform: none; letter-spacing: 0;">Original vector icons</span>
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title"><span class="step-badge" style="background: var(--accent-2);">2</span> Center Mark or Logo</h2>
+            <span class="hint-text">Geometric vector art</span>
           </div>
 
-          <div class="stickers-grid" id="stickersGrid" aria-label="Built-in center icons"></div>
+          <div class="marks-grid" id="marksGrid" aria-label="Geometric center marks"></div>
 
-          <div style="margin-top: 14px;">
-            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload custom logo image">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload custom logo image">
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
-              <div>
-                <strong>Or upload your own logo</strong>
-                <span>Drop a PNG, JPG, or SVG here to crop it square</span>
-              </div>
             </div>
-            <input type="file" id="logoInput" accept="image/*" hidden />
+            <div>
+              <strong>Upload your own logo</strong>
+              <span>Drag and drop PNG, JPG, or SVG to crop square</span>
+            </div>
+          </div>
+          <input type="file" id="logoInput" accept="image/*" hidden />
 
-            <div class="logo-preview-bar" id="logoPreviewBar">
-              <div class="logo-preview-info">
-                <img id="logoPreviewImg" alt="Cropped logo preview" />
-                <span>Custom logo active</span>
-              </div>
-              <button class="text-btn" type="button" id="removeLogoBtn">Remove</button>
+          <div class="logo-bar" id="logoBar">
+            <div class="logo-bar-left">
+              <img id="logoPreviewImg" alt="Cropped logo preview" />
+              <span>Custom logo active</span>
             </div>
+            <button type="button" id="removeLogoBtn" class="remove-btn">Remove</button>
           </div>
 
           <div class="slider-wrap">
             <div class="slider-head">
-              <label for="logoSizeRange">Center Icon / Logo Size</label>
-              <span class="mono" id="logoSizeDisplay">22%</span>
+              <label for="logoSizeRange">Center Size</label>
+              <span class="slider-val mono" id="logoSizeDisplay">22%</span>
             </div>
             <input type="range" id="logoSizeRange" min="12" max="30" value="22" />
           </div>
         </div>
 
-        <!-- Colors & Label -->
-        <div class="section">
-          <div class="section-title"><span>3. Colors &amp; Caption</span></div>
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title"><span class="step-badge" style="background: var(--accent-3);">3</span> Style &amp; Caption</h2>
+          </div>
 
           <div class="palettes" id="palettes" aria-label="Color presets"></div>
 
-          <div class="color-controls">
+          <div class="color-row">
             <div>
-              <label class="field-label" for="fgColor">Dots Color</label>
+              <label class="field-label" for="fgColor">Foreground</label>
               <div class="color-box">
-                <input type="color" id="fgColor" value="#151823" />
-                <span class="mono" id="fgHex">#151823</span>
+                <input type="color" id="fgColor" value="#18181b" />
+                <span class="mono" id="fgHex">#18181B</span>
               </div>
             </div>
 
-            <button class="swap-btn" type="button" id="swapColorsBtn" aria-label="Swap foreground and background colors" title="Swap colors">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button
+              class="swap-btn"
+              type="button"
+              id="swapColorsBtn"
+              aria-label="Swap foreground and background colors"
+              title="Swap colors"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="17 1 21 5 17 9" />
                 <path d="M3 11V9a4 4 0 0 1 4-4h14" />
                 <polyline points="7 23 3 19 7 15" />
@@ -1047,27 +990,28 @@
             <div>
               <label class="field-label" for="bgColor">Background</label>
               <div class="color-box">
-                <input type="color" id="bgColor" value="#ffffff" />
-                <span class="mono" id="bgHex">#FFFFFF</span>
+                <input type="color" id="bgColor" value="#fffdf8" />
+                <span class="mono" id="bgHex">#FFFDF8</span>
               </div>
             </div>
           </div>
 
           <div class="contrast-warn" id="contrastWarn">
-            Low contrast detected. Phone cameras scan darker dots on a lighter background most reliably.
+            Low contrast. Darker foreground on a lighter background scans most reliably.
           </div>
 
-          <div class="field" style="margin-top: 14px;">
-            <label class="field-label" for="captionInput">Optional Caption Below QR</label>
-            <input id="captionInput" type="text" maxlength="36" placeholder="Scan me!" />
+          <div style="margin-top: 14px;">
+            <label class="field-label" for="captionInput">Optional Caption</label>
+            <input id="captionInput" type="text" maxlength="36" placeholder="Scan to open" />
           </div>
         </div>
       </section>
 
-      <!-- Live Preview -->
-      <aside class="card preview-card" aria-label="QR code preview and download">
-        <div class="section-title" style="justify-content: center;">
-          <span>Live Preview</span>
+      <!-- Right: Live Preview -->
+      <aside class="card preview-card" aria-label="QR code preview and export">
+        <div class="block-head">
+          <h2 class="block-title">Preview</h2>
+          <span class="hint-text mono">1024 px</span>
         </div>
 
         <div class="preview-stage">
@@ -1075,71 +1019,37 @@
             <canvas id="qrCanvas"></canvas>
           </div>
 
-          <!-- Original copyright-free empty state illustration -->
+          <!-- Clean geometric Soft Neobrutalist empty state -->
           <div class="empty-state hidden" id="emptyState">
-            <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <ellipse cx="70" cy="108" rx="44" ry="8" fill="currentColor" opacity="0.1" />
-              <rect x="34" y="20" width="72" height="72" rx="16" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" opacity="0.45" />
-              <circle cx="57" cy="52" r="4" fill="currentColor" opacity="0.55" />
-              <circle cx="83" cy="52" r="4" fill="currentColor" opacity="0.55" />
-              <path d="M58 68C62 73 78 73 82 68" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55" />
-              <path d="M112 24L115 16L118 24L126 27L118 30L115 38L112 30L104 27L112 24Z" fill="#818CF8" />
-              <circle cx="23" cy="34" r="5" fill="#FBBF24" />
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="18" y="18" width="84" height="84" rx="14" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 6" opacity="0.55" />
+              <rect x="30" y="30" width="22" height="22" rx="4" fill="#F4D35E" stroke="#18181B" stroke-width="3" />
+              <rect x="68" y="30" width="22" height="22" rx="4" fill="#7C90DB" stroke="#18181B" stroke-width="3" />
+              <rect x="30" y="68" width="22" height="22" rx="4" fill="#84A98C" stroke="#18181B" stroke-width="3" />
+              <polygon points="79,68 90,90 68,90" fill="#F28482" stroke="#18181B" stroke-width="3" stroke-linejoin="round" />
             </svg>
-            <span id="emptyMessage">Fill in the content on the left to generate your QR code.</span>
+            <span id="emptyMessage">Type or paste something on the left to generate a QR code.</span>
           </div>
         </div>
 
-        <div class="actions-grid">
-          <button class="btn btn-primary" type="button" id="downloadPngBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            Download PNG
-          </button>
-
-          <button class="btn" type="button" id="downloadSvgBtn">Download SVG</button>
-          <button class="btn" type="button" id="downloadPdfBtn">Download PDF</button>
-          <button class="btn" type="button" id="copyPngBtn" style="grid-column: span 2;">Copy Image</button>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="downloadPngBtn">Download PNG</button>
+          <button class="btn" type="button" id="downloadSvgBtn">SVG</button>
+          <button class="btn" type="button" id="downloadPdfBtn">PDF</button>
+          <button class="btn btn-secondary" type="button" id="copyPngBtn">Copy Image</button>
         </div>
 
         <p class="status-note" id="statusNote" aria-live="polite"></p>
       </aside>
     </main>
 
-    <!-- Original decorative copyright-free inline SVG strip -->
-    <div class="fun-strip" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none">
-        <path d="M16 3l3.6 7.4L28 11.6l-6 5.8 1.4 8.2L16 21.7 8.6 25.6 10 17.4l-6-5.8 8.4-1.2L16 3z" fill="#FBBF24" />
-      </svg>
-      <svg viewBox="0 0 32 32" fill="none">
-        <path d="M18 3L7 18h8l-1 11 11-15h-8l1-11z" fill="#6366F1" />
-      </svg>
-      <svg viewBox="0 0 32 32" fill="none">
-        <circle cx="16" cy="16" r="12" fill="#34D399" />
-        <circle cx="12" cy="14" r="1.8" fill="#064E3B" />
-        <circle cx="20" cy="14" r="1.8" fill="#064E3B" />
-        <path d="M11 19.5c1.5 2 8.5 2 10 0" stroke="#064E3B" stroke-width="2" stroke-linecap="round" />
-      </svg>
-      <svg viewBox="0 0 32 32" fill="none">
-        <path d="M16 27s-10-6.2-10-13.5A5.5 5.5 0 0 1 16 10a5.5 5.5 0 0 1 10 3.5C26 20.8 16 27 16 27z" fill="#FB7185" />
-      </svg>
-      <svg viewBox="0 0 32 32" fill="none">
-        <path d="M21 5c-4 1.5-8 5.5-9.5 10l5.5 5.5c4.5-1.5 8.5-5.5 10-9.5C28 7 25 4 21 5z" fill="#38BDF8" />
-        <circle cx="20" cy="12" r="2.2" fill="#FFFFFF" />
-        <path d="M10 17l-4 2 3 3-2 4 4-2 3 3 2-4" fill="#F97316" />
-      </svg>
-    </div>
-
     <footer class="footer">
-      <span>Built by <strong>Sushanth Patel</strong></span>
-      <span>|</span>
-      <a href="https://github.com/Sushanth-Patel/QR-Code-Generator/issues" target="_blank" rel="noreferrer">Suggest an improvement</a>
-      <span>|</span>
+      <span>Built by Sushanth Patel</span>
+      <span>/</span>
+      <a href="https://github.com/Sushanth-Patel/QR-Code-Generator/issues" target="_blank" rel="noreferrer">Issues &amp; Ideas</a>
+      <span>/</span>
       <a href="https://github.com/Sushanth-Patel" target="_blank" rel="noreferrer">GitHub</a>
-      <span>|</span>
+      <span>/</span>
       <span>MIT License</span>
     </footer>
   </div>
@@ -1147,7 +1057,7 @@
   <!-- Cropper Modal -->
   <div id="cropperModal" role="dialog" aria-modal="true" aria-labelledby="cropperTitle">
     <div id="cropperContainer">
-      <h2 id="cropperTitle">Crop Your Logo</h2>
+      <h2 id="cropperTitle">Crop Logo Square</h2>
       <div class="crop-stage">
         <img id="cropperImage" alt="Image to crop" />
       </div>
@@ -1159,78 +1069,78 @@
   </div>
 
   <script>
-    // Original, copyright-free built-in SVG figures
-    const STICKERS = [
+    // Original, copyright-free geometric Soft Neobrutalist vector marks
+    const MARKS = [
       {
         id: "none",
         label: "None",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="4"/><line x1="18" y1="46" x2="46" y2="18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`,
-        dataUri: null,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="44" height="44" rx="10" stroke="currentColor" stroke-width="5"/><line x1="18" y1="46" x2="46" y2="18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>`,
       },
       {
-        id: "smile",
-        label: "Smile",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FDE047"/><circle cx="22" cy="26" r="4" fill="#1E293B"/><circle cx="42" cy="26" r="4" fill="#1E293B"/><path d="M20 39c4 7 20 7 24 0" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+        id: "grid",
+        label: "Bauhaus",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#F6F2EA" stroke="#18181B" stroke-width="4"/><rect x="14" y="14" width="16" height="16" fill="#18181B"/><circle cx="42" cy="22" r="8" fill="#F28482" stroke="#18181B" stroke-width="3"/><polygon points="14,50 22,34 30,50" fill="#7C90DB" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/><rect x="34" y="34" width="16" height="16" fill="#F4D35E" stroke="#18181B" stroke-width="3"/></svg>`,
       },
       {
-        id: "star",
-        label: "Star",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 6l7.8 15.8L57 24.3 44.5 36.5 47.4 54 32 45.8 16.6 54l2.9-17.5L7 24.3l17.2-2.5L32 6z" fill="#F59E0B" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/></svg>`,
+        id: "orbit",
+        label: "Orbit",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#18181B"/><circle cx="32" cy="32" r="16" fill="none" stroke="#F4D35E" stroke-width="4"/><circle cx="32" cy="32" r="6" fill="#F6F2EA"/><circle cx="46" cy="24" r="5" fill="#F28482" stroke="#18181B" stroke-width="2.5"/></svg>`,
       },
       {
-        id: "cat",
-        label: "Cat",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 28L16 10l12 10h8l12-10 4 18v12c0 11-9 18-20 18s-20-7-20-18V28z" fill="#475569" stroke="#CBD5E1" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="35" r="3.5" fill="#FDE047"/><circle cx="40" cy="35" r="3.5" fill="#FDE047"/><path d="M29 41h6l-3 4z" fill="#FDA4AF"/><path d="M25 46c3 3 11 3 14 0" fill="none" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        id: "prism",
+        label: "Prism",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#7C90DB" stroke="#18181B" stroke-width="4"/><polygon points="32,12 50,48 14,48" fill="#F6F2EA" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/><polygon points="32,12 50,48 32,48" fill="#F4D35E" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/></svg>`,
       },
       {
-        id: "coffee",
-        label: "Coffee",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 26h32v14a14 14 0 0 1-14 14h-4A14 14 0 0 1 12 40V26z" fill="#92400E"/><path d="M44 30h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#92400E" stroke-width="5"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+        id: "hex",
+        label: "Hex",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="#84A98C" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/><polygon points="32,18 44,25 44,39 32,46 20,39 20,25" fill="#18181B"/><circle cx="32" cy="32" r="5" fill="#F4D35E"/></svg>`,
       },
       {
-        id: "rocket",
-        label: "Rocket",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M42 10c-9 2-18 11-22 22l12 12c11-4 20-13 22-22 2-8-4-14-12-12z" fill="#4F46E5"/><circle cx="38" cy="26" r="5" fill="#FFFFFF"/><path d="M20 32l-10 4 6 6-4 10 10-4 6 6 4-10" fill="#F97316"/></svg>`,
+        id: "diamond",
+        label: "Split",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#F28482" stroke="#18181B" stroke-width="4"/><polygon points="32,12 52,32 32,52 12,32" fill="#18181B"/><polygon points="32,20 44,32 32,44 20,32" fill="#F6F2EA"/></svg>`,
+      },
+      {
+        id: "arch",
+        label: "Arch",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#F4D35E" stroke="#18181B" stroke-width="4"/><path d="M18 48V31a14 14 0 0 1 28 0v17H18z" fill="#18181B"/><path d="M26 48V32a6 6 0 0 1 12 0v16H26z" fill="#F6F2EA"/></svg>`,
+      },
+      {
+        id: "wave",
+        label: "Pulse",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#F6F2EA" stroke="#18181B" stroke-width="4"/><polyline points="12,34 22,34 27,18 35,46 41,28 45,34 52,34" fill="none" stroke="#18181B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="18" r="3.5" fill="#7C90DB" stroke="#18181B" stroke-width="2"/></svg>`,
+      },
+      {
+        id: "compass",
+        label: "Axis",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#F6F2EA" stroke="#18181B" stroke-width="4"/><polygon points="32,12 39,32 32,37 25,32" fill="#F28482" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/><polygon points="32,52 39,32 32,27 25,32" fill="#18181B"/><circle cx="32" cy="32" r="4" fill="#F4D35E" stroke="#18181B" stroke-width="2"/></svg>`,
       },
       {
         id: "bolt",
-        label: "Bolt",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#312E81" stroke="#A5B4FC" stroke-width="2.5"/><path d="M36 12L17 36h13l-2 16 19-24H34l2-16z" fill="#FACC15"/></svg>`,
-      },
-      {
-        id: "heart",
-        label: "Heart",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 54S10 41.5 10 25.5A12 12 0 0 1 32 18a12 12 0 0 1 22 7.5C54 41.5 32 54 32 54z" fill="#E11D48"/></svg>`,
-      },
-      {
-        id: "music",
-        label: "Music",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#0EA5E9"/><path d="M26 42V22l18-4v20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/><circle cx="22" cy="43" r="5" fill="#FFFFFF"/><circle cx="40" cy="39" r="5" fill="#FFFFFF"/></svg>`,
-      },
-      {
-        id: "shield",
-        label: "Shield",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 8l20 8v15c0 13-8.5 21.5-20 26-11.5-4.5-20-13-20-26V16l20-8z" fill="#10B981"/><path d="M23 32l6 6 12-13" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        label: "Vector",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#18181B"/><polygon points="36,12 16,35 30,35 28,52 48,29 34,29" fill="#F4D35E" stroke="#F6F2EA" stroke-width="2" stroke-linejoin="round"/></svg>`,
       },
     ];
 
     const PALETTES = [
-      { name: "Ink", fg: "#151823", bg: "#FFFFFF" },
-      { name: "Ocean", fg: "#0F4C81", bg: "#F0F9FF" },
-      { name: "Forest", fg: "#065F46", bg: "#ECFDF5" },
-      { name: "Indigo", fg: "#3730A3", bg: "#EEF2FF" },
-      { name: "Coral", fg: "#9F1239", bg: "#FFF1F2" },
-      { name: "Gold", fg: "#FACC15", bg: "#111827" },
+      { name: "Ink", fg: "#18181B", bg: "#FFFDF8" },
+      { name: "Slate", fg: "#1E293B", bg: "#EEF2F6" },
+      { name: "Cobalt", fg: "#1E3A8A", bg: "#EFF6FF" },
+      { name: "Forest", fg: "#14532D", bg: "#F0FDF4" },
+      { name: "Rust", fg: "#7C2D12", bg: "#FFF7ED" },
+      { name: "Ochre", fg: "#F4D35E", bg: "#18181B" },
     ];
 
-    let activeTab = "url";
-    let selectedStickerId = "none";
+    let selectedMarkId = "none";
     let customLogoImg = null;
-    let stickerImgCache = new Map();
+    let markImgCache = new Map();
     let cropper = null;
     let lastPayload = "";
     let renderTimer = null;
 
+    const contentInput = document.getElementById("contentInput");
+    const detectBadge = document.getElementById("detectBadge");
     const qrCanvas = document.getElementById("qrCanvas");
     const qrFrame = document.getElementById("qrFrame");
     const emptyState = document.getElementById("emptyState");
@@ -1246,7 +1156,7 @@
 
     const logoInput = document.getElementById("logoInput");
     const dropZone = document.getElementById("dropZone");
-    const logoPreviewBar = document.getElementById("logoPreviewBar");
+    const logoBar = document.getElementById("logoBar");
     const logoPreviewImg = document.getElementById("logoPreviewImg");
     const removeLogoBtn = document.getElementById("removeLogoBtn");
     const logoSizeRange = document.getElementById("logoSizeRange");
@@ -1260,34 +1170,54 @@
     const downloadPdfBtn = document.getElementById("downloadPdfBtn");
     const copyPngBtn = document.getElementById("copyPngBtn");
 
-    // Populate stickers
-    const stickersGrid = document.getElementById("stickersGrid");
-    for (const item of STICKERS) {
+    // Smart single-input parser: detects type automatically
+    function parseSmartContent(raw) {
+      const val = raw.trim();
+      if (!val) return { type: "EMPTY", payload: "" };
+      if (/^WIFI:/i.test(val)) return { type: "WI-FI", payload: val };
+      if (/^mailto:/i.test(val)) return { type: "EMAIL", payload: val };
+      if (/^tel:/i.test(val)) return { type: "PHONE", payload: val };
+      if (/^https?:\/\//i.test(val)) return { type: "URL", payload: val };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        return { type: "EMAIL", payload: `mailto:${val}` };
+      }
+      if (/^\+?[\d\s()-]{7,}$/.test(val) && val.replace(/\D/g, "").length >= 7) {
+        return { type: "PHONE", payload: `tel:${val.replace(/\s+/g, "")}` };
+      }
+      if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(\/[^\s]*)?$/.test(val) && !val.includes(" ")) {
+        return { type: "URL", payload: `https://${val}` };
+      }
+      return { type: "TEXT", payload: val };
+    }
+
+    // Build geometric marks grid
+    const marksGrid = document.getElementById("marksGrid");
+    for (const item of MARKS) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "sticker-btn" + (item.id === selectedStickerId ? " active" : "");
-      btn.dataset.stickerId = item.id;
+      btn.className = "mark-btn" + (item.id === selectedMarkId ? " active" : "");
+      btn.dataset.markId = item.id;
       btn.innerHTML = `${item.svg}<span>${item.label}</span>`;
       btn.addEventListener("click", () => {
-        selectedStickerId = item.id;
+        selectedMarkId = item.id;
         if (item.id !== "none") {
           customLogoImg = null;
-          logoPreviewBar.classList.remove("visible");
+          logoBar.classList.remove("visible");
           logoInput.value = "";
         }
-        updateStickerButtons();
+        updateMarkButtons();
         scheduleRender();
       });
-      stickersGrid.appendChild(btn);
+      marksGrid.appendChild(btn);
     }
 
-    function updateStickerButtons() {
-      document.querySelectorAll(".sticker-btn").forEach((b) => {
-        b.classList.toggle("active", !customLogoImg && b.dataset.stickerId === selectedStickerId);
+    function updateMarkButtons() {
+      document.querySelectorAll(".mark-btn").forEach((b) => {
+        b.classList.toggle("active", !customLogoImg && b.dataset.markId === selectedMarkId);
       });
     }
 
-    // Populate palettes
+    // Build palette chips
     const palettesEl = document.getElementById("palettes");
     for (const p of PALETTES) {
       const chip = document.createElement("button");
@@ -1303,68 +1233,8 @@
       palettesEl.appendChild(chip);
     }
 
-    // Tabs
-    document.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        activeTab = tab.dataset.tab;
-        document.querySelectorAll(".tab").forEach((t) => {
-          const isActive = t.dataset.tab === activeTab;
-          t.classList.toggle("active", isActive);
-          t.setAttribute("aria-selected", String(isActive));
-        });
-        document.querySelectorAll(".panel").forEach((panel) => {
-          panel.classList.toggle("active", panel.id === `panel-${activeTab}`);
-        });
-        scheduleRender();
-      });
-    });
-
-    function escapeWifi(val) {
-      return val.replace(/([\\;,:""])/g, "\\$1");
-    }
-
-    function getPayload() {
-      if (activeTab === "url") {
-        let val = document.getElementById("urlInput").value.trim();
-        if (!val) return "";
-        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(val)) {
-          val = "https://" + val;
-        }
-        return val;
-      }
-      if (activeTab === "text") {
-        return document.getElementById("textInput").value.trim();
-      }
-      if (activeTab === "wifi") {
-        const ssid = document.getElementById("wifiSsid").value.trim();
-        if (!ssid) return "";
-        const auth = document.getElementById("wifiAuth").value;
-        const pass = auth === "nopass" ? "" : document.getElementById("wifiPass").value;
-        const hidden = document.getElementById("wifiHidden").checked ? "true" : "false";
-        return `WIFI:T:${auth};S:${escapeWifi(ssid)};P:${escapeWifi(pass)};H:${hidden};;`;
-      }
-      if (activeTab === "email") {
-        const to = document.getElementById("emailTo").value.trim();
-        if (!to) return "";
-        const params = new URLSearchParams();
-        const subject = document.getElementById("emailSubject").value.trim();
-        const body = document.getElementById("emailBody").value.trim();
-        if (subject) params.set("subject", subject);
-        if (body) params.set("body", body);
-        const query = params.toString();
-        return `mailto:${to}${query ? "?" + query : ""}`;
-      }
-      if (activeTab === "phone") {
-        const phone = document.getElementById("phoneInput").value.trim();
-        if (!phone) return "";
-        return `tel:${phone.replace(/\s+/g, "")}`;
-      }
-      return "";
-    }
-
     function hexToLuminance(hex) {
-      const clean = hex.replace("#", "");
-      const num = parseInt(clean, 16);
+      const num = parseInt(hex.replace("#", ""), 16);
       const rgb = [(num >> 16) & 255, (num >> 8) & 255, num & 255].map((v) => {
         const c = v / 255;
         return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
@@ -1381,8 +1251,7 @@
     function syncColorLabels() {
       fgHex.textContent = fgColor.value.toUpperCase();
       bgHex.textContent = bgColor.value.toUpperCase();
-      const ratio = getContrastRatio(fgColor.value, bgColor.value);
-      contrastWarn.classList.toggle("visible", ratio < 3.0);
+      contrastWarn.classList.toggle("visible", getContrastRatio(fgColor.value, bgColor.value) < 3.0);
     }
 
     document.getElementById("swapColorsBtn").addEventListener("click", () => {
@@ -1393,16 +1262,16 @@
       scheduleRender();
     });
 
-    function loadStickerImage(item) {
+    function loadMarkImage(item) {
       if (!item || item.id === "none") return Promise.resolve(null);
-      if (stickerImgCache.has(item.id)) return Promise.resolve(stickerImgCache.get(item.id));
+      if (markImgCache.has(item.id)) return Promise.resolve(markImgCache.get(item.id));
       return new Promise((resolve) => {
         const img = new Image();
         const blob = new Blob([item.svg], { type: "image/svg+xml" });
         const url = URL.createObjectURL(blob);
         img.onload = () => {
           URL.revokeObjectURL(url);
-          stickerImgCache.set(item.id, img);
+          markImgCache.set(item.id, img);
           resolve(img);
         };
         img.onerror = () => {
@@ -1428,7 +1297,7 @@
     }
 
     async function renderToCanvas(targetCanvas, size = 1024) {
-      const payload = getPayload();
+      const { payload } = parseSmartContent(contentInput.value);
       if (!payload) return false;
 
       const caption = captionInput.value.trim();
@@ -1453,21 +1322,21 @@
       ctx.drawImage(tempCanvas, 0, 0);
 
       let centerImg = customLogoImg;
-      if (!centerImg && selectedStickerId !== "none") {
-        const sticker = STICKERS.find((s) => s.id === selectedStickerId);
-        centerImg = await loadStickerImage(sticker);
+      if (!centerImg && selectedMarkId !== "none") {
+        const mark = MARKS.find((m) => m.id === selectedMarkId);
+        centerImg = await loadMarkImage(mark);
       }
 
       if (centerImg) {
         const pct = Math.min(parseInt(logoSizeRange.value, 10) / 100, 0.3);
         const iconSize = Math.round(size * pct);
-        const pad = Math.round(iconSize * 0.16);
+        const pad = Math.round(iconSize * 0.14);
         const boxSize = iconSize + pad * 2;
         const bx = (size - boxSize) / 2;
         const by = (size - boxSize) / 2;
 
         ctx.fillStyle = bgColor.value;
-        drawRoundedRect(ctx, bx, by, boxSize, boxSize, Math.round(boxSize * 0.24));
+        drawRoundedRect(ctx, bx, by, boxSize, boxSize, Math.round(boxSize * 0.2));
         ctx.fill();
 
         ctx.save();
@@ -1477,7 +1346,7 @@
           (size - iconSize) / 2,
           iconSize,
           iconSize,
-          Math.round(iconSize * 0.18),
+          Math.round(iconSize * 0.16),
         );
         ctx.clip();
         ctx.drawImage(centerImg, (size - iconSize) / 2, (size - iconSize) / 2, iconSize, iconSize);
@@ -1486,7 +1355,7 @@
 
       if (caption) {
         ctx.fillStyle = fgColor.value;
-        ctx.font = `700 ${Math.round(size * 0.055)}px "Plus Jakarta Sans", "Segoe UI", sans-serif`;
+        ctx.font = `700 ${Math.round(size * 0.052)}px "Space Grotesk", "Segoe UI", sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(caption, size / 2, size + extraBottom / 2 - Math.round(size * 0.01));
@@ -1503,14 +1372,16 @@
     }
 
     async function renderPreview() {
-      const payload = getPayload();
+      const { type, payload } = parseSmartContent(contentInput.value);
       lastPayload = payload;
+      detectBadge.textContent = type === "EMPTY" ? "Waiting" : type;
+      detectBadge.classList.toggle("empty", type === "EMPTY");
       qrFrame.style.background = bgColor.value;
 
       if (!payload) {
         qrFrame.classList.remove("visible");
         emptyState.classList.remove("hidden");
-        emptyMessage.textContent = "Fill in the content on the left to generate your QR code.";
+        emptyMessage.textContent = "Type or paste something on the left to generate a QR code.";
         setActionsEnabled(false);
         return;
       }
@@ -1524,14 +1395,14 @@
         console.error(err);
         qrFrame.classList.remove("visible");
         emptyState.classList.remove("hidden");
-        emptyMessage.textContent = "Could not generate QR code for this input. Try shorter text.";
+        emptyMessage.textContent = "Could not generate QR code. Try shorter input.";
         setActionsEnabled(false);
       }
     }
 
     function scheduleRender() {
       clearTimeout(renderTimer);
-      renderTimer = setTimeout(renderPreview, 60);
+      renderTimer = setTimeout(renderPreview, 50);
     }
 
     function showStatus(msg) {
@@ -1542,23 +1413,12 @@
       }, 2600);
     }
 
-    // Wire live inputs
-    [
-      "urlInput",
-      "textInput",
-      "wifiSsid",
-      "wifiAuth",
-      "wifiPass",
-      "wifiHidden",
-      "emailTo",
-      "emailSubject",
-      "emailBody",
-      "phoneInput",
-      "captionInput",
-    ].forEach((id) => {
-      const el = document.getElementById(id);
-      el.addEventListener("input", scheduleRender);
-      el.addEventListener("change", scheduleRender);
+    contentInput.addEventListener("input", scheduleRender);
+    captionInput.addEventListener("input", scheduleRender);
+    document.getElementById("clearContentBtn").addEventListener("click", () => {
+      contentInput.value = "";
+      contentInput.focus();
+      scheduleRender();
     });
 
     fgColor.addEventListener("input", () => {
@@ -1575,7 +1435,7 @@
       scheduleRender();
     });
 
-    // Logo upload & cropper
+    // Logo Upload & Cropper
     function openLogoFile(file) {
       if (!file || !file.type.startsWith("image/")) {
         showStatus("Please select an image file.");
@@ -1629,10 +1489,10 @@
       const img = new Image();
       img.onload = () => {
         customLogoImg = img;
-        selectedStickerId = "none";
+        selectedMarkId = "none";
         logoPreviewImg.src = dataUrl;
-        logoPreviewBar.classList.add("visible");
-        updateStickerButtons();
+        logoBar.classList.add("visible");
+        updateMarkButtons();
         scheduleRender();
       };
       img.src = dataUrl;
@@ -1651,9 +1511,9 @@
 
     removeLogoBtn.addEventListener("click", () => {
       customLogoImg = null;
-      logoPreviewBar.classList.remove("visible");
+      logoBar.classList.remove("visible");
       logoInput.value = "";
-      updateStickerButtons();
+      updateMarkButtons();
       scheduleRender();
     });
 
@@ -1719,7 +1579,7 @@
       }, "image/png");
     });
 
-    // Dark mode
+    // Dark Mode
     const darkToggle = document.getElementById("darkModeToggle");
     const themeLabel = document.getElementById("themeLabel");
     const themeIcon = document.getElementById("themeIcon");
@@ -1733,7 +1593,10 @@
     }
 
     const storedTheme = localStorage.getItem("darkMode");
-    applyTheme(storedTheme === "on" || (storedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches));
+    applyTheme(
+      storedTheme === "on" ||
+        (storedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches),
+    );
 
     darkToggle.addEventListener("click", () => {
       const next = !document.body.classList.contains("dark");
@@ -1741,7 +1604,7 @@
       localStorage.setItem("darkMode", next ? "on" : "off");
     });
 
-    // Initial render
+    // Initial Render
     syncColorLabels();
     renderPreview();
   </script>
