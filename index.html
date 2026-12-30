@@ -79,6 +79,11 @@
       --warn-ink: #fdba74;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -86,6 +91,8 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: clip;
       font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--ink);
       background-color: var(--bg);
@@ -101,9 +108,9 @@
     }
 
     .page {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 20px 52px;
+      padding: clamp(16px, 3vw, 28px) clamp(12px, 3vw, 24px) 48px;
     }
 
     /* Header */
@@ -111,15 +118,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 26px;
-      flex-wrap: wrap;
+      gap: 12px 16px;
+      margin-bottom: clamp(18px, 3vw, 26px);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 14px;
+      min-width: 0;
+      flex: 1;
     }
 
     .brand-mark {
@@ -139,24 +147,35 @@
       height: 30px;
     }
 
+    .brand > div:last-child {
+      min-width: 0;
+    }
+
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      font-size: clamp(1.22rem, 2.6vw, 2rem);
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.05;
+      line-height: 1.08;
     }
 
     .brand p {
       margin: 4px 0 0;
-      font-size: 0.92rem;
+      font-size: clamp(0.82rem, 1.8vw, 0.92rem);
       color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .header-actions {
+      flex-shrink: 0;
     }
 
     .toggle-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
+      min-height: 40px;
       padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
@@ -183,22 +202,28 @@
     .toggle-btn svg {
       width: 16px;
       height: 16px;
+      flex-shrink: 0;
     }
 
     /* Studio Grid */
     .studio {
       display: grid;
-      grid-template-columns: minmax(0, 1.28fr) minmax(320px, 0.86fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(330px, 0.85fr);
       gap: 24px;
       align-items: start;
+    }
+
+    .studio > * {
+      min-width: 0;
     }
 
     .card {
       background: var(--surface);
       border: var(--bw) solid var(--border);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: clamp(16px, 3vw, 24px);
       box-shadow: var(--sh);
+      min-width: 0;
     }
 
     .block {
@@ -219,8 +244,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
       margin-bottom: 12px;
+    }
+
+    .head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .block-title {
@@ -246,6 +279,7 @@
       color: var(--accent-ink);
       font-size: 0.78rem;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .detect-badge {
@@ -267,11 +301,33 @@
       color: var(--muted);
     }
 
+    .mobile-jump-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      min-height: 30px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px var(--shadow);
+    }
+
+    .mobile-jump-btn.hidden {
+      display: none;
+    }
+
     /* Single Smart Input */
     textarea,
     input[type="text"],
     input[type="search"] {
       width: 100%;
+      max-width: 100%;
       padding: 13px 14px;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
@@ -284,7 +340,7 @@
     }
 
     textarea {
-      min-height: 92px;
+      min-height: 104px;
       resize: vertical;
       line-height: 1.45;
     }
@@ -313,6 +369,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      min-height: 36px;
       padding: 6px 24px;
       border-radius: 999px;
       border: 2px solid var(--border);
@@ -338,6 +395,166 @@
       box-shadow: 0px 0px 0px var(--shadow);
     }
 
+    /* Step 1 Photo Attachment */
+    .photo-attach {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .photo-attach:hover,
+    .photo-attach.dragover,
+    textarea.dragover {
+      background: var(--surface);
+    }
+
+    .photo-attach-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .photo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .photo-attach-text {
+      min-width: 0;
+    }
+
+    .photo-attach-text strong {
+      display: block;
+      font-size: 0.86rem;
+      line-height: 1.25;
+    }
+
+    .photo-attach-text span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .photo-browse-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      box-shadow: 2px 2px 0px var(--shadow);
+    }
+
+    .photo-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .photo-card.visible {
+      display: flex;
+    }
+
+    .photo-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+
+    .photo-card-left img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .photo-card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .photo-card-meta strong {
+      display: block;
+      font-size: 0.83rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .photo-card-meta span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .photo-card-meta span.error {
+      color: var(--warn-ink);
+      font-weight: 700;
+    }
+
+    .photo-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .photo-open-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      background: var(--accent-2);
+      color: var(--accent-ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .photo-open-link.hidden {
+      display: none;
+    }
+
     /* Categorized Logo Picker */
     .cat-tabs {
       display: flex;
@@ -347,6 +564,10 @@
     }
 
     .cat-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
       padding: 6px 13px;
       border-radius: 999px;
       border: 2px solid var(--border);
@@ -382,11 +603,14 @@
     }
 
     .search-row input[type="search"] {
+      flex: 1;
+      min-width: 0;
       padding: 10px 13px;
       font-size: 0.88rem;
     }
 
     .search-btn {
+      min-height: 40px;
       padding: 0 16px;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
@@ -397,6 +621,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: 2px 2px 0px var(--shadow);
     }
 
@@ -407,7 +632,7 @@
 
     .marks-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px;
       max-height: 344px;
       overflow-y: auto;
@@ -420,6 +645,9 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
       padding: 10px 5px;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
@@ -459,6 +687,7 @@
       width: 30px;
       height: 30px;
       object-fit: contain;
+      flex-shrink: 0;
     }
 
     body.dark .mark-btn img {
@@ -483,13 +712,17 @@
     }
 
     .clear-mark-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
       border: 2px solid var(--border);
       background: var(--surface-alt);
       color: var(--ink);
       font-family: inherit;
       font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 11px;
+      padding: 4px 12px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -505,16 +738,21 @@
 
     /* Upload Drop Zone */
     .drop-zone {
-      margin-top: 24px;
+      margin-top: 20px;
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 16px 18px;
+      padding: 14px 16px;
       border-radius: var(--radius-sm);
       border: 2px dashed var(--border);
       background: var(--surface-alt);
       cursor: pointer;
       transition: background-color 0.15s ease;
+    }
+
+    .drop-zone > div:last-child {
+      min-width: 0;
+      flex: 1;
     }
 
     .drop-zone:hover,
@@ -543,6 +781,7 @@
       display: block;
       font-size: 0.77rem;
       color: var(--muted);
+      line-height: 1.35;
     }
 
     .logo-bar {
@@ -565,8 +804,16 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+      flex: 1;
       font-size: 0.84rem;
       font-weight: 700;
+    }
+
+    .logo-bar-left span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .logo-bar img {
@@ -575,23 +822,26 @@
       border-radius: 6px;
       border: 2px solid var(--border);
       object-fit: cover;
+      flex-shrink: 0;
     }
 
     .remove-btn {
+      flex-shrink: 0;
+      min-height: 36px;
       border: 2px solid var(--border);
       background: var(--accent-4);
       color: var(--accent-ink);
       font-family: inherit;
       font-size: 0.76rem;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 7px;
       cursor: pointer;
     }
 
     /* Slider */
     .slider-wrap {
-      margin-top: 22px;
+      margin-top: 20px;
     }
 
     .slider-head {
@@ -629,6 +879,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
+      min-height: 36px;
       padding: 6px 11px;
       border-radius: 999px;
       border: 2px solid var(--border);
@@ -653,13 +904,18 @@
       height: 12px;
       border-radius: 50%;
       border: 2px solid var(--border);
+      flex-shrink: 0;
     }
 
     .color-row {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 10px;
-      align-items: end;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .color-row > div {
+      min-width: 0;
     }
 
     .field-label {
@@ -673,10 +929,17 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
       padding: 7px 10px;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
       background: var(--surface-alt);
+      transition: background-color 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .color-box:focus-within {
+      background: var(--surface);
+      box-shadow: 3px 3px 0px var(--accent-2);
     }
 
     .color-box input[type="color"] {
@@ -686,6 +949,7 @@
       padding: 0;
       background: transparent;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .color-box input[type="color"]::-webkit-color-swatch-wrapper {
@@ -697,25 +961,24 @@
       border-radius: 6px;
     }
 
-    .swap-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: var(--radius-sm);
-      border: 2px solid var(--border);
-      background: var(--surface-alt);
+    .color-box .hex-input {
+      width: 100%;
+      min-width: 0;
+      padding: 4px 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
       color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 2px 2px 0px var(--shadow);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      box-shadow: none;
     }
 
-    .swap-btn:hover {
-      background: var(--accent);
-      color: var(--accent-ink);
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0px var(--shadow);
+    .color-box .hex-input:focus {
+      outline: none;
+      background: transparent;
+      box-shadow: none;
     }
 
     .contrast-warn {
@@ -737,7 +1000,7 @@
     /* Preview Column */
     .preview-card {
       position: sticky;
-      top: 22px;
+      top: 20px;
     }
 
     .preview-stage {
@@ -745,8 +1008,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 320px;
-      padding: 24px;
+      min-height: clamp(230px, 34vh, 320px);
+      padding: clamp(14px, 3vw, 24px);
       border-radius: 14px;
       border: 2px solid var(--border);
       background: var(--surface-alt);
@@ -755,7 +1018,7 @@
 
     .qr-frame {
       display: none;
-      padding: 14px;
+      padding: clamp(10px, 2.2vw, 14px);
       border-radius: 14px;
       border: 2.5px solid var(--border);
       background: #ffffff;
@@ -781,14 +1044,16 @@
       align-items: center;
       text-align: center;
       gap: 12px;
+      max-width: 270px;
       color: var(--muted);
       font-size: 0.9rem;
       font-weight: 600;
+      line-height: 1.45;
     }
 
     .empty-state svg {
-      width: 108px;
-      height: 108px;
+      width: 104px;
+      height: 104px;
     }
 
     .empty-state.hidden {
@@ -807,6 +1072,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      min-height: 44px;
       padding: 11px 14px;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
@@ -848,6 +1114,10 @@
       color: var(--accent-ink);
     }
 
+    .btn.hidden {
+      display: none;
+    }
+
     .status-note {
       margin: 12px 0 0;
       text-align: center;
@@ -863,11 +1133,12 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 8px 12px;
       margin-top: 32px;
       font-size: 0.84rem;
       color: var(--muted);
       font-weight: 600;
+      text-align: center;
     }
 
     .footer a {
@@ -898,19 +1169,28 @@
       border: var(--bw) solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--sh);
-      padding: 20px;
+      padding: clamp(16px, 3vw, 20px);
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
     }
 
     #cropperContainer h2 {
-      margin: 0 0 12px;
+      margin: 0 0 8px;
       font-size: 1.05rem;
       letter-spacing: -0.02em;
     }
 
+    .crop-hint {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .crop-stage {
-      max-height: 320px;
+      max-height: min(360px, 54dvh);
       overflow: hidden;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
@@ -923,6 +1203,25 @@
       display: block;
     }
 
+    .cropper-view-box {
+      outline: 2px solid var(--accent);
+      outline-color: var(--accent);
+    }
+
+    .cropper-line {
+      background-color: var(--accent);
+      opacity: 0.95;
+    }
+
+    .cropper-point {
+      width: 11px;
+      height: 11px;
+      background-color: var(--accent);
+      border: 2px solid #18181b;
+      border-radius: 3px;
+      opacity: 1;
+    }
+
     .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -930,33 +1229,97 @@
     }
 
     /* Responsive */
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       .studio {
         grid-template-columns: 1fr;
+        gap: 20px;
       }
 
       .preview-card {
         position: static;
       }
-    }
 
-    @media (max-width: 540px) {
-      .page {
-        padding: 18px 14px 40px;
+      .mobile-jump-btn {
+        display: inline-flex;
       }
 
-      .card {
-        padding: 18px;
+      .mobile-jump-btn.hidden {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand {
+        gap: 11px;
+      }
+
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+      }
+
+      .brand-mark svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .toggle-btn {
+        padding: 8px 11px;
+        font-size: 0.82rem;
+      }
+
+      .cat-tab,
+      .palette-chip,
+      .clear-pill,
+      .clear-mark-btn {
+        min-height: 38px;
       }
 
       .marks-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
+        max-height: 296px;
       }
 
       .mark-btn {
-        padding: 8px 3px;
-        font-size: 0.66rem;
+        padding: 8px 4px;
+        font-size: 0.68rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .color-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .marks-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-height: 268px;
+      }
+
+      .search-row.visible {
+        flex-direction: column;
+      }
+
+      .search-btn {
+        width: 100%;
+      }
+
+      .photo-browse-pill {
+        display: none;
+      }
+
+      .actions {
+        gap: 8px;
+      }
+
+      .footer {
+        gap: 6px 10px;
+        font-size: 0.8rem;
       }
     }
   </style>
@@ -980,7 +1343,7 @@
         </div>
         <div>
           <h1>QR Code Generator</h1>
-          <p>Paste any link, text or note get your QR.</p>
+          <p>Paste any link, text, or attach a photo to get your QR code.</p>
         </div>
       </div>
 
@@ -1000,16 +1363,57 @@
         <div class="block">
           <div class="block-head">
             <h2 class="block-title"><span class="step-badge">1</span> Content</h2>
-            <span id="detectBadge" class="detect-badge mono">URL</span>
+            <div class="head-actions">
+              <button type="button" id="jumpPreviewBtn" class="mobile-jump-btn hidden">Preview ↓</button>
+              <span id="detectBadge" class="detect-badge empty mono">Waiting</span>
+            </div>
           </div>
 
           <textarea
             id="contentInput"
             aria-label="QR code content"
-            placeholder="Enter a URL, text, email, or phone number"
-          >https://github.com/Sushanth-Patel</textarea>
+            placeholder="Enter a URL, text, email, phone, or photo"
+          ></textarea>
 
-          <div class="clear-row" id="clearRow">
+          <div
+            class="photo-attach"
+            id="photoAttachZone"
+            role="button"
+            tabindex="0"
+            aria-label="Attach photo to generate QR code"
+          >
+            <div class="photo-attach-left">
+              <div class="photo-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              </div>
+              <div class="photo-attach-text">
+                <strong>Attach photo</strong>
+                <span>Upload or drop an image so scanning opens it</span>
+              </div>
+            </div>
+            <span class="photo-browse-pill">Choose</span>
+          </div>
+          <input type="file" id="photoContentInput" accept="image/*" hidden />
+
+          <div class="photo-card" id="photoCard">
+            <div class="photo-card-left">
+              <img id="photoThumbImg" alt="Attached photo preview" />
+              <div class="photo-card-meta">
+                <strong id="photoFileName">Photo</strong>
+                <span id="photoStatusText">Ready</span>
+              </div>
+            </div>
+            <div class="photo-card-actions">
+              <a id="photoOpenLink" class="photo-open-link hidden" target="_blank" rel="noreferrer">Open ↗</a>
+              <button type="button" id="removePhotoBtn" class="remove-btn">Remove</button>
+            </div>
+          </div>
+
+          <div class="clear-row hidden" id="clearRow">
             <button type="button" id="clearContentBtn" class="clear-pill">Clear</button>
           </div>
         </div>
@@ -1078,31 +1482,34 @@
             <div>
               <label class="field-label" for="fgColor">Foreground</label>
               <div class="color-box">
-                <input type="color" id="fgColor" value="#18181b" />
-                <span class="mono" id="fgHex">#18181B</span>
+                <input type="color" id="fgColor" value="#18181b" aria-label="Foreground color picker" />
+                <input
+                  type="text"
+                  id="fgHexInput"
+                  class="hex-input mono"
+                  value="#18181B"
+                  maxlength="7"
+                  spellcheck="false"
+                  autocomplete="off"
+                  aria-label="Foreground hex color"
+                />
               </div>
             </div>
-
-            <button
-              class="swap-btn"
-              type="button"
-              id="swapColorsBtn"
-              aria-label="Swap foreground and background colors"
-              title="Swap colors"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="17 1 21 5 17 9" />
-                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-                <polyline points="7 23 3 19 7 15" />
-                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-              </svg>
-            </button>
 
             <div>
               <label class="field-label" for="bgColor">Background</label>
               <div class="color-box">
-                <input type="color" id="bgColor" value="#fffdf8" />
-                <span class="mono" id="bgHex">#FFFDF8</span>
+                <input type="color" id="bgColor" value="#fffdf8" aria-label="Background color picker" />
+                <input
+                  type="text"
+                  id="bgHexInput"
+                  class="hex-input mono"
+                  value="#FFFDF8"
+                  maxlength="7"
+                  spellcheck="false"
+                  autocomplete="off"
+                  aria-label="Background hex color"
+                />
               </div>
             </div>
           </div>
@@ -1119,9 +1526,10 @@
       </section>
 
       <!-- Right: Live Preview -->
-      <aside class="card preview-card" aria-label="QR code preview and export">
+      <aside class="card preview-card" id="previewCard" aria-label="QR code preview and export">
         <div class="block-head">
           <h2 class="block-title">Preview</h2>
+          <button type="button" id="jumpEditBtn" class="mobile-jump-btn">Edit ↑</button>
         </div>
 
         <div class="preview-stage">
@@ -1129,7 +1537,7 @@
             <canvas id="qrCanvas"></canvas>
           </div>
 
-          <div class="empty-state hidden" id="emptyState">
+          <div class="empty-state" id="emptyState">
             <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect x="18" y="18" width="84" height="84" rx="14" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 6" opacity="0.55" />
               <rect x="30" y="30" width="22" height="22" rx="4" fill="#FF5EB3" stroke="#18181B" stroke-width="3" />
@@ -1137,12 +1545,13 @@
               <rect x="30" y="68" width="22" height="22" rx="4" fill="#7C90DB" stroke="#18181B" stroke-width="3" />
               <polygon points="79,68 90,90 68,90" fill="#FFF02A" stroke="#18181B" stroke-width="3" stroke-linejoin="round" />
             </svg>
-            <span id="emptyMessage">Type or paste something on the left to generate a QR code.</span>
+            <span id="emptyMessage">Type or paste a URL, text, email, phone number, or attach a photo to generate a QR code.</span>
           </div>
         </div>
 
         <div class="actions">
           <button class="btn btn-primary" type="button" id="downloadPngBtn">Download PNG</button>
+          <button class="btn btn-primary hidden" type="button" id="cropPhotoBtn">Crop Photo</button>
           <button class="btn" type="button" id="downloadSvgBtn">SVG</button>
           <button class="btn" type="button" id="downloadPdfBtn">PDF</button>
           <button class="btn btn-secondary" type="button" id="copyPngBtn">Copy Image</button>
@@ -1167,6 +1576,7 @@
   <div id="cropperModal" role="dialog" aria-modal="true" aria-labelledby="cropperTitle">
     <div id="cropperContainer">
       <h2 id="cropperTitle">Crop Logo Square</h2>
+      <p id="cropperHint" class="crop-hint">Drag the border lines or corners to adjust the crop.</p>
       <div class="crop-stage">
         <img id="cropperImage" alt="Image to crop" />
       </div>
@@ -1372,18 +1782,43 @@
       emojis: "openmoji",
     };
 
+    const DEFAULT_PHOTO_API_BASE = "https://qr-code-generator-755831889103.asia-south1.run.app";
+    const PHOTO_API_BASE =
+      window.location.hostname.endsWith(".run.app") ||
+      window.location.hostname.endsWith(".cloud.run") ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+        ? ""
+        : DEFAULT_PHOTO_API_BASE;
+
     let activeCat = "stickers";
     let selectedItem = null; // { id, label, svg?, url? }
     let customLogoImg = null;
+    let attachedPhoto = null;
+    let attachedSourceFile = null;
+    let photoThumbObjectUrl = "";
+    let activePhotoUploadId = 0;
     let imgCache = new Map();
     let cropper = null;
+    let cropperMode = "logo";
     let lastPayload = "";
     let renderTimer = null;
 
     const contentInput = document.getElementById("contentInput");
+    const photoAttachZone = document.getElementById("photoAttachZone");
+    const photoContentInput = document.getElementById("photoContentInput");
+    const photoCard = document.getElementById("photoCard");
+    const photoThumbImg = document.getElementById("photoThumbImg");
+    const photoFileName = document.getElementById("photoFileName");
+    const photoStatusText = document.getElementById("photoStatusText");
+    const photoOpenLink = document.getElementById("photoOpenLink");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
     const clearRow = document.getElementById("clearRow");
     const clearContentBtn = document.getElementById("clearContentBtn");
     const detectBadge = document.getElementById("detectBadge");
+    const jumpPreviewBtn = document.getElementById("jumpPreviewBtn");
+    const jumpEditBtn = document.getElementById("jumpEditBtn");
+    const previewCard = document.getElementById("previewCard");
     const clearMarkBtn = document.getElementById("clearMarkBtn");
     const searchRow = document.getElementById("searchRow");
     const logoSearchInput = document.getElementById("logoSearchInput");
@@ -1398,8 +1833,8 @@
 
     const fgColor = document.getElementById("fgColor");
     const bgColor = document.getElementById("bgColor");
-    const fgHex = document.getElementById("fgHex");
-    const bgHex = document.getElementById("bgHex");
+    const fgHexInput = document.getElementById("fgHexInput");
+    const bgHexInput = document.getElementById("bgHexInput");
     const contrastWarn = document.getElementById("contrastWarn");
     const captionInput = document.getElementById("captionInput");
 
@@ -1412,9 +1847,12 @@
     const logoSizeDisplay = document.getElementById("logoSizeDisplay");
 
     const cropperModal = document.getElementById("cropperModal");
+    const cropperTitle = document.getElementById("cropperTitle");
+    const cropperHint = document.getElementById("cropperHint");
     const cropperImage = document.getElementById("cropperImage");
 
     const downloadPngBtn = document.getElementById("downloadPngBtn");
+    const cropPhotoBtn = document.getElementById("cropPhotoBtn");
     const downloadSvgBtn = document.getElementById("downloadSvgBtn");
     const downloadPdfBtn = document.getElementById("downloadPdfBtn");
     const copyPngBtn = document.getElementById("copyPngBtn");
@@ -1422,6 +1860,9 @@
     function parseSmartContent(raw) {
       const val = raw.trim();
       if (!val) return { type: "EMPTY", payload: "" };
+      if (attachedPhoto && val === attachedPhoto.viewUrl) {
+        return { type: "PHOTO", payload: val };
+      }
       if (/^WIFI:/i.test(val)) return { type: "WI-FI", payload: val };
       if (/^mailto:/i.test(val)) return { type: "EMAIL", payload: val };
       if (/^tel:/i.test(val)) return { type: "PHONE", payload: val };
@@ -1561,10 +2002,10 @@
         logoSearchInput.value = "";
         logoSearchInput.placeholder =
           activeCat === "brands"
-            ? "Search 3,000+ brand logos (e.g. netflix, python)..."
+            ? "Search brands (e.g. netflix)"
             : activeCat === "icons"
-              ? "Search icons (e.g. location, cart, wifi)..."
-              : "Search hand-drawn emojis (e.g. cat, music, fire)...";
+              ? "Search icons (e.g. wifi)"
+              : "Search emojis (e.g. fire)";
         renderMarkGrid(getDefaultItems(activeCat));
       });
     });
@@ -1608,19 +2049,30 @@
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     }
 
-    function syncColorLabels() {
-      fgHex.textContent = fgColor.value.toUpperCase();
-      bgHex.textContent = bgColor.value.toUpperCase();
-      contrastWarn.classList.toggle("visible", getContrastRatio(fgColor.value, bgColor.value) < 3.0);
+    function normalizeHex(raw) {
+      const cleaned = String(raw || "").trim().replace(/^#/, "");
+      if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+        const expanded = cleaned
+          .split("")
+          .map((c) => c + c)
+          .join("");
+        return `#${expanded.toUpperCase()}`;
+      }
+      if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+        return `#${cleaned.toUpperCase()}`;
+      }
+      return null;
     }
 
-    document.getElementById("swapColorsBtn").addEventListener("click", () => {
-      const temp = fgColor.value;
-      fgColor.value = bgColor.value;
-      bgColor.value = temp;
-      syncColorLabels();
-      scheduleRender();
-    });
+    function syncColorLabels(skipActiveInput = false) {
+      if (!skipActiveInput || document.activeElement !== fgHexInput) {
+        fgHexInput.value = fgColor.value.toUpperCase();
+      }
+      if (!skipActiveInput || document.activeElement !== bgHexInput) {
+        bgHexInput.value = bgColor.value.toUpperCase();
+      }
+      contrastWarn.classList.toggle("visible", getContrastRatio(fgColor.value, bgColor.value) < 3.0);
+    }
 
     async function loadItemImage(item) {
       if (!item) return null;
@@ -1736,14 +2188,21 @@
     }
 
     function setActionsEnabled(enabled) {
+      const photoMode = Boolean(attachedSourceFile);
+      downloadPngBtn.classList.toggle("hidden", photoMode);
+      cropPhotoBtn.classList.toggle("hidden", !photoMode);
       downloadPngBtn.disabled = !enabled;
+      cropPhotoBtn.disabled = !attachedSourceFile;
       downloadSvgBtn.disabled = !enabled;
       downloadPdfBtn.disabled = !enabled;
       copyPngBtn.disabled = !enabled;
     }
 
     function updateClearVisibility() {
-      clearRow.classList.toggle("hidden", contentInput.value.trim().length === 0);
+      clearRow.classList.toggle(
+        "hidden",
+        contentInput.value.trim().length === 0 && !attachedPhoto && !attachedSourceFile,
+      );
     }
 
     async function renderPreview() {
@@ -1752,12 +2211,13 @@
       updateClearVisibility();
       detectBadge.textContent = type === "EMPTY" ? "Waiting" : type;
       detectBadge.classList.toggle("empty", type === "EMPTY");
+      jumpPreviewBtn.classList.toggle("hidden", !payload);
       qrFrame.style.background = bgColor.value;
 
       if (!payload) {
         qrFrame.classList.remove("visible");
         emptyState.classList.remove("hidden");
-        emptyMessage.textContent = "Type or paste something on the left to generate a QR code.";
+        emptyMessage.textContent = "Type or paste a URL, text, email, phone number, or attach a photo to generate a QR code.";
         setActionsEnabled(false);
         return;
       }
@@ -1789,25 +2249,284 @@
       }, 2600);
     }
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const comma = result.indexOf(",");
+          resolve(comma >= 0 ? result.slice(comma + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("Could not read image"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function loadBrowserImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("Invalid or unreadable image file"));
+        };
+        img.src = url;
+      });
+    }
+
+    function canvasToBlob(canvas, type, quality) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), type, quality);
+      });
+    }
+
+    async function optimizeImageForUpload(file) {
+      const MAX_BYTES = 720 * 1024;
+      const directAllowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+      const img = await loadBrowserImage(file);
+      const natW = img.naturalWidth || img.width || 1;
+      const natH = img.naturalHeight || img.height || 1;
+
+      if (file.size <= MAX_BYTES && directAllowed.includes(file.type)) {
+        const dataBase64 = await blobToBase64(file);
+        return {
+          mimeType: file.type,
+          dataBase64,
+          width: natW,
+          height: natH,
+        };
+      }
+
+      const attempts = [
+        { maxSide: 1600, mime: "image/webp", qualities: [0.88, 0.78, 0.68, 0.56] },
+        { maxSide: 1600, mime: "image/jpeg", qualities: [0.85, 0.74, 0.62, 0.5] },
+        { maxSide: 1080, mime: "image/webp", qualities: [0.76, 0.62, 0.48] },
+        { maxSide: 1080, mime: "image/jpeg", qualities: [0.74, 0.6, 0.46] },
+      ];
+
+      for (const pass of attempts) {
+        const scale = Math.min(1, pass.maxSide / Math.max(natW, natH));
+        const w = Math.max(1, Math.round(natW * scale));
+        const h = Math.max(1, Math.round(natH * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (pass.mime === "image/jpeg") {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+
+        for (const q of pass.qualities) {
+          const blob = await canvasToBlob(canvas, pass.mime, q);
+          if (blob && blob.size <= MAX_BYTES && directAllowed.includes(blob.type)) {
+            const dataBase64 = await blobToBase64(blob);
+            return {
+              mimeType: blob.type,
+              dataBase64,
+              width: w,
+              height: h,
+            };
+          }
+        }
+      }
+
+      throw new Error("Photo is too large to fit within the 750 KB limit.");
+    }
+
+    function clearAttachedPhoto({ clearText = false } = {}) {
+      activePhotoUploadId += 1;
+      const prevUrl = attachedPhoto ? attachedPhoto.viewUrl : "";
+      attachedPhoto = null;
+      attachedSourceFile = null;
+      photoCard.classList.remove("visible");
+      photoOpenLink.classList.add("hidden");
+      photoOpenLink.removeAttribute("href");
+      photoStatusText.classList.remove("error");
+      photoStatusText.textContent = "Ready";
+      photoContentInput.value = "";
+      if (photoThumbObjectUrl) {
+        URL.revokeObjectURL(photoThumbObjectUrl);
+        photoThumbObjectUrl = "";
+      }
+      photoThumbImg.removeAttribute("src");
+      if (clearText && (!prevUrl || contentInput.value.trim() === prevUrl)) {
+        contentInput.value = "";
+      }
+      updateClearVisibility();
+      setActionsEnabled(Boolean(lastPayload));
+      scheduleRender();
+    }
+
+    async function attachPhotoFile(file, { preserveSource = false } = {}) {
+      if (!file || !file.type.startsWith("image/")) {
+        showStatus("Please select an image file.");
+        return;
+      }
+
+      if (!preserveSource) {
+        attachedSourceFile = file;
+      }
+      setActionsEnabled(Boolean(lastPayload));
+
+      const uploadId = ++activePhotoUploadId;
+      if (photoThumbObjectUrl) {
+        URL.revokeObjectURL(photoThumbObjectUrl);
+      }
+      photoThumbObjectUrl = URL.createObjectURL(file);
+      photoThumbImg.src = photoThumbObjectUrl;
+      photoFileName.textContent = file.name || "Photo";
+      photoStatusText.classList.remove("error");
+      photoStatusText.textContent = "Optimizing photo...";
+      photoOpenLink.classList.add("hidden");
+      photoOpenLink.removeAttribute("href");
+      photoCard.classList.add("visible");
+      updateClearVisibility();
+
+      try {
+        const optimized = await optimizeImageForUpload(file);
+        if (uploadId !== activePhotoUploadId) return;
+
+        photoStatusText.textContent = "Uploading photo...";
+        const res = await fetch(`${PHOTO_API_BASE}/api/photos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mimeType: optimized.mimeType,
+            dataBase64: optimized.dataBase64,
+            fileName: file.name || "photo",
+            width: optimized.width,
+            height: optimized.height,
+          }),
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (uploadId !== activePhotoUploadId) return;
+
+        if (!res.ok || !payload.viewUrl) {
+          throw new Error(payload.error || "Upload failed");
+        }
+
+        attachedPhoto = {
+          id: payload.id,
+          viewUrl: payload.viewUrl,
+          imageUrl: payload.imageUrl,
+          fileName: file.name || "photo",
+        };
+        contentInput.value = payload.viewUrl;
+        photoOpenLink.href = payload.viewUrl;
+        photoOpenLink.classList.remove("hidden");
+        const kb = Math.max(1, Math.round((payload.sizeBytes || 0) / 1024));
+        photoStatusText.textContent = `Photo ready (${kb} KB) • Scan QR to view`;
+        showStatus("Photo ready in QR code.");
+        updateClearVisibility();
+        scheduleRender();
+      } catch (err) {
+        if (uploadId !== activePhotoUploadId) return;
+        console.error(err);
+        attachedPhoto = null;
+        photoStatusText.classList.add("error");
+        photoStatusText.textContent = err.message || "Could not upload photo. Try again.";
+        showStatus("Photo upload failed.");
+      }
+    }
+
+    photoAttachZone.addEventListener("click", () => photoContentInput.click());
+    photoAttachZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        photoContentInput.click();
+      }
+    });
+    photoContentInput.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f) attachPhotoFile(f);
+    });
+
+    [photoAttachZone, contentInput].forEach((el) => {
+      el.addEventListener("dragover", (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+          e.preventDefault();
+          el.classList.add("dragover");
+        }
+      });
+      el.addEventListener("dragleave", () => el.classList.remove("dragover"));
+      el.addEventListener("drop", (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f && f.type.startsWith("image/")) {
+          e.preventDefault();
+          el.classList.remove("dragover");
+          attachPhotoFile(f);
+        } else {
+          el.classList.remove("dragover");
+        }
+      });
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      clearAttachedPhoto({ clearText: true });
+    });
+
+    jumpPreviewBtn.addEventListener("click", () => {
+      previewCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    jumpEditBtn.addEventListener("click", () => {
+      document.querySelector(".studio").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
     contentInput.addEventListener("input", () => {
+      if ((attachedPhoto || attachedSourceFile) && (!attachedPhoto || contentInput.value.trim() !== attachedPhoto.viewUrl)) {
+        clearAttachedPhoto({ clearText: false });
+      }
       updateClearVisibility();
       scheduleRender();
     });
     captionInput.addEventListener("input", scheduleRender);
     clearContentBtn.addEventListener("click", () => {
       contentInput.value = "";
+      clearAttachedPhoto({ clearText: false });
       updateClearVisibility();
       contentInput.focus();
       scheduleRender();
     });
 
     fgColor.addEventListener("input", () => {
-      syncColorLabels();
+      syncColorLabels(false);
       scheduleRender();
     });
     bgColor.addEventListener("input", () => {
-      syncColorLabels();
+      syncColorLabels(false);
       scheduleRender();
+    });
+
+    fgHexInput.addEventListener("input", () => {
+      const parsed = normalizeHex(fgHexInput.value);
+      if (parsed) {
+        fgColor.value = parsed;
+        syncColorLabels(true);
+        scheduleRender();
+      }
+    });
+    fgHexInput.addEventListener("blur", () => {
+      fgHexInput.value = fgColor.value.toUpperCase();
+    });
+
+    bgHexInput.addEventListener("input", () => {
+      const parsed = normalizeHex(bgHexInput.value);
+      if (parsed) {
+        bgColor.value = parsed;
+        syncColorLabels(true);
+        scheduleRender();
+      }
+    });
+    bgHexInput.addEventListener("blur", () => {
+      bgHexInput.value = bgColor.value.toUpperCase();
     });
 
     logoSizeRange.addEventListener("input", () => {
@@ -1815,24 +2534,48 @@
       scheduleRender();
     });
 
-    // Logo Upload & Cropper
-    function openLogoFile(file) {
+    // Logo & Photo Cropper
+    function openCropperModal(file, mode) {
       if (!file || !file.type.startsWith("image/")) {
         showStatus("Please select an image file.");
         return;
       }
+      cropperMode = mode;
+      cropperTitle.textContent = mode === "photo" ? "Crop Photo" : "Crop Logo Square";
+      cropperHint.textContent =
+        mode === "photo"
+          ? "Drag the border lines or corners manually to crop your photo."
+          : "Drag or resize the square crop frame for your center logo.";
+
       const reader = new FileReader();
       reader.onload = (e) => {
+        if (cropper) {
+          cropper.destroy();
+          cropper = null;
+        }
         cropperImage.src = e.target.result;
         cropperModal.classList.add("open");
-        if (cropper) cropper.destroy();
         cropper = new Cropper(cropperImage, {
-          aspectRatio: 1,
+          aspectRatio: mode === "photo" ? NaN : 1,
           viewMode: 1,
-          autoCropArea: 1,
+          autoCropArea: mode === "photo" ? 0.9 : 1,
+          guides: true,
+          highlight: true,
+          cropBoxMovable: true,
+          cropBoxResizable: true,
+          responsive: true,
         });
       };
       reader.readAsDataURL(file);
+    }
+
+    function openLogoFile(file) {
+      openCropperModal(file, "logo");
+    }
+
+    function openPhotoCropper() {
+      if (!attachedSourceFile) return;
+      openCropperModal(attachedSourceFile, "photo");
     }
 
     function closeCropper() {
@@ -1842,6 +2585,8 @@
       }
       cropperModal.classList.remove("open");
     }
+
+    cropPhotoBtn.addEventListener("click", openPhotoCropper);
 
     dropZone.addEventListener("click", () => logoInput.click());
     dropZone.addEventListener("keydown", (e) => {
@@ -1864,6 +2609,38 @@
 
     document.getElementById("applyCropBtn").addEventListener("click", () => {
       if (!cropper) return;
+
+      if (cropperMode === "photo") {
+        const sourceName = (attachedSourceFile && attachedSourceFile.name) || "photo.png";
+        const targetMime =
+          attachedSourceFile && attachedSourceFile.type === "image/png"
+            ? "image/png"
+            : "image/webp";
+        const croppedCanvas = cropper.getCroppedCanvas({
+          maxWidth: 1600,
+          maxHeight: 1600,
+          imageSmoothingEnabled: true,
+          imageSmoothingQuality: "high",
+        });
+        closeCropper();
+        if (!croppedCanvas) return;
+        croppedCanvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              showStatus("Could not crop photo.");
+              return;
+            }
+            const croppedFile = new File([blob], sourceName, {
+              type: blob.type || targetMime,
+            });
+            attachPhotoFile(croppedFile, { preserveSource: true });
+          },
+          targetMime,
+          0.92,
+        );
+        return;
+      }
+
       const cropped = cropper.getCroppedCanvas({ width: 320, height: 320 });
       const dataUrl = cropped.toDataURL("image/png");
       const img = new Image();

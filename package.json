@@ -1,0 +1,15 @@
+{
+  "name": "qr-code-generator",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Soft Neobrutalist QR Code Generator with photo upload and direct scan viewer",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2"
+  }
+}
