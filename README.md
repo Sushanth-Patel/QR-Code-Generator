@@ -15,7 +15,7 @@ A responsive **Soft Neobrutalist QR code studio** built for desktop and mobile. 
 
 - **Smart Content Input & Photo Attachment**
   - Single unified input automatically detects **URLs** (including bare domains), **emails**, **phone numbers**, and **plain text**.
-  - **Attach Photo (`PHOTO`):** Upload or drag-and-drop any image directly in Step 1 (`Content`). The browser automatically optimizes large images (`<= 750 KB`), stores them securely via the backend API, and encodes a direct `/p/<id>` photo-viewer URL into the QR code—so scanning the QR opens the photo view directly on any phone without redirects or sign-in walls.
+  - **Attach Photo (`PHOTO`) & Manual Crop:** Upload or drag-and-drop any image directly in Step 1 (`Content`). The browser automatically optimizes large images (`<= 750 KB`), stores them securely via the backend API, and encodes a direct `/p/<id>` photo-viewer URL into the QR code—so scanning the QR opens the photo view directly on any phone without redirects or sign-in walls. When a photo is attached, **Crop Photo** appears in place of **Download PNG** on Preview so you can manually adjust the border lines to crop your photo anytime.
 - **Categorized Center Marks & Live Search**
   - **Stickers:** 10 original hand-inked acid-pop SVG stickers bundled inline (copyright-free).
   - **Figures:** 12 original geometric Soft Neobrutalist SVG emblems bundled inline (copyright-free).
@@ -24,7 +24,7 @@ A responsive **Soft Neobrutalist QR code studio** built for desktop and mobile. 
   - **Emojis:** Curated presets plus live hand-drawn emoji search via [OpenMoji](https://openmoji.org/).
 - **Custom Logo Upload & Square Crop** — Drag and drop or browse any PNG, JPG, or SVG, crop it 1:1 with [Cropper.js](https://github.com/fengyuanchen/cropperjs), and tune center emblem scale (`12%`–`30%`). All codes render with **Error Correction Level H** for reliable scanning.
 - **Independent Foreground & Background Color Controls** — Switch between curated palettes or adjust **Foreground** and **Background** independently via color pickers or editable hex inputs (`#RRGGBB`), with automatic low-contrast warnings (`< 3.0:1`).
-- **Optional Caption & Multi-Format Export** — Add a custom label below the code and export as high-resolution **PNG** (`1024px`), **SVG**, or **PDF**, or copy the PNG image directly to your clipboard.
+- **Optional Caption & Multi-Format Export** — Add a custom label below the code and export as high-resolution **PNG** (`1024px`, shown for URL/text/contact codes), **SVG**, or **PDF**, or copy the PNG image directly to your clipboard.
 - **Responsive & Theme-Aware** — Adapts cleanly across mobile phones (`320px+`), tablets, and desktops—both on the QR studio and the scanned photo viewer—with light/dark mode persisted in `localStorage`.
 
 ---

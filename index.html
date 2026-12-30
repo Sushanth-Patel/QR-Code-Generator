@@ -1114,6 +1114,10 @@
       color: var(--accent-ink);
     }
 
+    .btn.hidden {
+      display: none;
+    }
+
     .status-note {
       margin: 12px 0 0;
       text-align: center;
@@ -1167,19 +1171,26 @@
       box-shadow: var(--sh);
       padding: clamp(16px, 3vw, 20px);
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       max-height: calc(100dvh - 32px);
       overflow-y: auto;
     }
 
     #cropperContainer h2 {
-      margin: 0 0 12px;
+      margin: 0 0 8px;
       font-size: 1.05rem;
       letter-spacing: -0.02em;
     }
 
+    .crop-hint {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .crop-stage {
-      max-height: min(320px, 50dvh);
+      max-height: min(360px, 54dvh);
       overflow: hidden;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
@@ -1190,6 +1201,25 @@
     #cropperImage {
       max-width: 100%;
       display: block;
+    }
+
+    .cropper-view-box {
+      outline: 2px solid var(--accent);
+      outline-color: var(--accent);
+    }
+
+    .cropper-line {
+      background-color: var(--accent);
+      opacity: 0.95;
+    }
+
+    .cropper-point {
+      width: 11px;
+      height: 11px;
+      background-color: var(--accent);
+      border: 2px solid #18181b;
+      border-radius: 3px;
+      opacity: 1;
     }
 
     .modal-actions {
@@ -1521,6 +1551,7 @@
 
         <div class="actions">
           <button class="btn btn-primary" type="button" id="downloadPngBtn">Download PNG</button>
+          <button class="btn btn-primary hidden" type="button" id="cropPhotoBtn">Crop Photo</button>
           <button class="btn" type="button" id="downloadSvgBtn">SVG</button>
           <button class="btn" type="button" id="downloadPdfBtn">PDF</button>
           <button class="btn btn-secondary" type="button" id="copyPngBtn">Copy Image</button>
@@ -1545,6 +1576,7 @@
   <div id="cropperModal" role="dialog" aria-modal="true" aria-labelledby="cropperTitle">
     <div id="cropperContainer">
       <h2 id="cropperTitle">Crop Logo Square</h2>
+      <p id="cropperHint" class="crop-hint">Drag the border lines or corners to adjust the crop.</p>
       <div class="crop-stage">
         <img id="cropperImage" alt="Image to crop" />
       </div>
@@ -1763,10 +1795,12 @@
     let selectedItem = null; // { id, label, svg?, url? }
     let customLogoImg = null;
     let attachedPhoto = null;
+    let attachedSourceFile = null;
     let photoThumbObjectUrl = "";
     let activePhotoUploadId = 0;
     let imgCache = new Map();
     let cropper = null;
+    let cropperMode = "logo";
     let lastPayload = "";
     let renderTimer = null;
 
@@ -1813,9 +1847,12 @@
     const logoSizeDisplay = document.getElementById("logoSizeDisplay");
 
     const cropperModal = document.getElementById("cropperModal");
+    const cropperTitle = document.getElementById("cropperTitle");
+    const cropperHint = document.getElementById("cropperHint");
     const cropperImage = document.getElementById("cropperImage");
 
     const downloadPngBtn = document.getElementById("downloadPngBtn");
+    const cropPhotoBtn = document.getElementById("cropPhotoBtn");
     const downloadSvgBtn = document.getElementById("downloadSvgBtn");
     const downloadPdfBtn = document.getElementById("downloadPdfBtn");
     const copyPngBtn = document.getElementById("copyPngBtn");
@@ -2151,7 +2188,11 @@
     }
 
     function setActionsEnabled(enabled) {
+      const photoMode = Boolean(attachedSourceFile);
+      downloadPngBtn.classList.toggle("hidden", photoMode);
+      cropPhotoBtn.classList.toggle("hidden", !photoMode);
       downloadPngBtn.disabled = !enabled;
+      cropPhotoBtn.disabled = !attachedSourceFile;
       downloadSvgBtn.disabled = !enabled;
       downloadPdfBtn.disabled = !enabled;
       copyPngBtn.disabled = !enabled;
@@ -2160,7 +2201,7 @@
     function updateClearVisibility() {
       clearRow.classList.toggle(
         "hidden",
-        contentInput.value.trim().length === 0 && !attachedPhoto,
+        contentInput.value.trim().length === 0 && !attachedPhoto && !attachedSourceFile,
       );
     }
 
@@ -2302,6 +2343,7 @@
       activePhotoUploadId += 1;
       const prevUrl = attachedPhoto ? attachedPhoto.viewUrl : "";
       attachedPhoto = null;
+      attachedSourceFile = null;
       photoCard.classList.remove("visible");
       photoOpenLink.classList.add("hidden");
       photoOpenLink.removeAttribute("href");
@@ -2317,14 +2359,20 @@
         contentInput.value = "";
       }
       updateClearVisibility();
+      setActionsEnabled(Boolean(lastPayload));
       scheduleRender();
     }
 
-    async function attachPhotoFile(file) {
+    async function attachPhotoFile(file, { preserveSource = false } = {}) {
       if (!file || !file.type.startsWith("image/")) {
         showStatus("Please select an image file.");
         return;
       }
+
+      if (!preserveSource) {
+        attachedSourceFile = file;
+      }
+      setActionsEnabled(Boolean(lastPayload));
 
       const uploadId = ++activePhotoUploadId;
       if (photoThumbObjectUrl) {
@@ -2338,6 +2386,7 @@
       photoOpenLink.classList.add("hidden");
       photoOpenLink.removeAttribute("href");
       photoCard.classList.add("visible");
+      updateClearVisibility();
 
       try {
         const optimized = await optimizeImageForUpload(file);
@@ -2432,7 +2481,7 @@
     });
 
     contentInput.addEventListener("input", () => {
-      if (attachedPhoto && contentInput.value.trim() !== attachedPhoto.viewUrl) {
+      if ((attachedPhoto || attachedSourceFile) && (!attachedPhoto || contentInput.value.trim() !== attachedPhoto.viewUrl)) {
         clearAttachedPhoto({ clearText: false });
       }
       updateClearVisibility();
@@ -2485,24 +2534,48 @@
       scheduleRender();
     });
 
-    // Logo Upload & Cropper
-    function openLogoFile(file) {
+    // Logo & Photo Cropper
+    function openCropperModal(file, mode) {
       if (!file || !file.type.startsWith("image/")) {
         showStatus("Please select an image file.");
         return;
       }
+      cropperMode = mode;
+      cropperTitle.textContent = mode === "photo" ? "Crop Photo" : "Crop Logo Square";
+      cropperHint.textContent =
+        mode === "photo"
+          ? "Drag the border lines or corners manually to crop your photo."
+          : "Drag or resize the square crop frame for your center logo.";
+
       const reader = new FileReader();
       reader.onload = (e) => {
+        if (cropper) {
+          cropper.destroy();
+          cropper = null;
+        }
         cropperImage.src = e.target.result;
         cropperModal.classList.add("open");
-        if (cropper) cropper.destroy();
         cropper = new Cropper(cropperImage, {
-          aspectRatio: 1,
+          aspectRatio: mode === "photo" ? NaN : 1,
           viewMode: 1,
-          autoCropArea: 1,
+          autoCropArea: mode === "photo" ? 0.9 : 1,
+          guides: true,
+          highlight: true,
+          cropBoxMovable: true,
+          cropBoxResizable: true,
+          responsive: true,
         });
       };
       reader.readAsDataURL(file);
+    }
+
+    function openLogoFile(file) {
+      openCropperModal(file, "logo");
+    }
+
+    function openPhotoCropper() {
+      if (!attachedSourceFile) return;
+      openCropperModal(attachedSourceFile, "photo");
     }
 
     function closeCropper() {
@@ -2512,6 +2585,8 @@
       }
       cropperModal.classList.remove("open");
     }
+
+    cropPhotoBtn.addEventListener("click", openPhotoCropper);
 
     dropZone.addEventListener("click", () => logoInput.click());
     dropZone.addEventListener("keydown", (e) => {
@@ -2534,6 +2609,38 @@
 
     document.getElementById("applyCropBtn").addEventListener("click", () => {
       if (!cropper) return;
+
+      if (cropperMode === "photo") {
+        const sourceName = (attachedSourceFile && attachedSourceFile.name) || "photo.png";
+        const targetMime =
+          attachedSourceFile && attachedSourceFile.type === "image/png"
+            ? "image/png"
+            : "image/webp";
+        const croppedCanvas = cropper.getCroppedCanvas({
+          maxWidth: 1600,
+          maxHeight: 1600,
+          imageSmoothingEnabled: true,
+          imageSmoothingQuality: "high",
+        });
+        closeCropper();
+        if (!croppedCanvas) return;
+        croppedCanvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              showStatus("Could not crop photo.");
+              return;
+            }
+            const croppedFile = new File([blob], sourceName, {
+              type: blob.type || targetMime,
+            });
+            attachPhotoFile(croppedFile, { preserveSource: true });
+          },
+          targetMime,
+          0.92,
+        );
+        return;
+      }
+
       const cropped = cropper.getCroppedCanvas({ width: 320, height: 320 });
       const dataUrl = cropped.toDataURL("image/png");
       const img = new Image();
