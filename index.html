@@ -395,6 +395,166 @@
       box-shadow: 0px 0px 0px var(--shadow);
     }
 
+    /* Step 1 Photo Attachment */
+    .photo-attach {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .photo-attach:hover,
+    .photo-attach.dragover,
+    textarea.dragover {
+      background: var(--surface);
+    }
+
+    .photo-attach-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .photo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .photo-attach-text {
+      min-width: 0;
+    }
+
+    .photo-attach-text strong {
+      display: block;
+      font-size: 0.86rem;
+      line-height: 1.25;
+    }
+
+    .photo-attach-text span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .photo-browse-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      box-shadow: 2px 2px 0px var(--shadow);
+    }
+
+    .photo-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .photo-card.visible {
+      display: flex;
+    }
+
+    .photo-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+
+    .photo-card-left img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .photo-card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .photo-card-meta strong {
+      display: block;
+      font-size: 0.83rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .photo-card-meta span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .photo-card-meta span.error {
+      color: var(--warn-ink);
+      font-weight: 700;
+    }
+
+    .photo-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .photo-open-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      background: var(--accent-2);
+      color: var(--accent-ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .photo-open-link.hidden {
+      display: none;
+    }
+
     /* Categorized Logo Picker */
     .cat-tabs {
       display: flex;
@@ -749,9 +909,9 @@
 
     .color-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 10px;
-      align-items: end;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
     }
 
     .color-row > div {
@@ -774,6 +934,12 @@
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
       background: var(--surface-alt);
+      transition: background-color 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .color-box:focus-within {
+      background: var(--surface);
+      box-shadow: 3px 3px 0px var(--accent-2);
     }
 
     .color-box input[type="color"] {
@@ -795,38 +961,24 @@
       border-radius: 6px;
     }
 
-    .color-box span {
+    .color-box .hex-input {
+      width: 100%;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .swap-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: var(--radius-sm);
-      border: 2px solid var(--border);
-      background: var(--surface-alt);
+      padding: 4px 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
       color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 2px 2px 0px var(--shadow);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .swap-label {
-      display: none;
-      font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.92rem;
       font-weight: 700;
+      text-transform: uppercase;
+      box-shadow: none;
     }
 
-    .swap-btn:hover {
-      background: var(--accent);
-      color: var(--accent-ink);
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0px var(--shadow);
+    .color-box .hex-input:focus {
+      outline: none;
+      background: transparent;
+      box-shadow: none;
     }
 
     .contrast-warn {
@@ -1111,23 +1263,6 @@
         grid-template-columns: 1fr;
         gap: 10px;
       }
-
-      .swap-btn {
-        width: 100%;
-        height: 42px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-      }
-
-      .swap-btn svg {
-        transform: rotate(90deg);
-      }
-
-      .swap-label {
-        display: inline;
-      }
     }
 
     @media (max-width: 380px) {
@@ -1142,6 +1277,10 @@
 
       .search-btn {
         width: 100%;
+      }
+
+      .photo-browse-pill {
+        display: none;
       }
 
       .actions {
@@ -1174,7 +1313,7 @@
         </div>
         <div>
           <h1>QR Code Generator</h1>
-          <p>Paste any link, text, or note to get your QR code.</p>
+          <p>Paste any link, text, or attach a photo to get your QR code.</p>
         </div>
       </div>
 
@@ -1203,8 +1342,46 @@
           <textarea
             id="contentInput"
             aria-label="QR code content"
-            placeholder="Enter a URL, text, email, phone, or WIFI: string"
+            placeholder="Enter a URL, text, email, phone, or photo"
           ></textarea>
+
+          <div
+            class="photo-attach"
+            id="photoAttachZone"
+            role="button"
+            tabindex="0"
+            aria-label="Attach photo to generate QR code"
+          >
+            <div class="photo-attach-left">
+              <div class="photo-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              </div>
+              <div class="photo-attach-text">
+                <strong>Attach photo</strong>
+                <span>Upload or drop an image so scanning opens it</span>
+              </div>
+            </div>
+            <span class="photo-browse-pill">Choose</span>
+          </div>
+          <input type="file" id="photoContentInput" accept="image/*" hidden />
+
+          <div class="photo-card" id="photoCard">
+            <div class="photo-card-left">
+              <img id="photoThumbImg" alt="Attached photo preview" />
+              <div class="photo-card-meta">
+                <strong id="photoFileName">Photo</strong>
+                <span id="photoStatusText">Ready</span>
+              </div>
+            </div>
+            <div class="photo-card-actions">
+              <a id="photoOpenLink" class="photo-open-link hidden" target="_blank" rel="noreferrer">Open ↗</a>
+              <button type="button" id="removePhotoBtn" class="remove-btn">Remove</button>
+            </div>
+          </div>
 
           <div class="clear-row hidden" id="clearRow">
             <button type="button" id="clearContentBtn" class="clear-pill">Clear</button>
@@ -1275,32 +1452,34 @@
             <div>
               <label class="field-label" for="fgColor">Foreground</label>
               <div class="color-box">
-                <input type="color" id="fgColor" value="#18181b" />
-                <span class="mono" id="fgHex">#18181B</span>
+                <input type="color" id="fgColor" value="#18181b" aria-label="Foreground color picker" />
+                <input
+                  type="text"
+                  id="fgHexInput"
+                  class="hex-input mono"
+                  value="#18181B"
+                  maxlength="7"
+                  spellcheck="false"
+                  autocomplete="off"
+                  aria-label="Foreground hex color"
+                />
               </div>
             </div>
-
-            <button
-              class="swap-btn"
-              type="button"
-              id="swapColorsBtn"
-              aria-label="Swap foreground and background colors"
-              title="Swap colors"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="17 1 21 5 17 9" />
-                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-                <polyline points="7 23 3 19 7 15" />
-                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-              </svg>
-              <span class="swap-label">Swap colors</span>
-            </button>
 
             <div>
               <label class="field-label" for="bgColor">Background</label>
               <div class="color-box">
-                <input type="color" id="bgColor" value="#fffdf8" />
-                <span class="mono" id="bgHex">#FFFDF8</span>
+                <input type="color" id="bgColor" value="#fffdf8" aria-label="Background color picker" />
+                <input
+                  type="text"
+                  id="bgHexInput"
+                  class="hex-input mono"
+                  value="#FFFDF8"
+                  maxlength="7"
+                  spellcheck="false"
+                  autocomplete="off"
+                  aria-label="Background hex color"
+                />
               </div>
             </div>
           </div>
@@ -1336,7 +1515,7 @@
               <rect x="30" y="68" width="22" height="22" rx="4" fill="#7C90DB" stroke="#18181B" stroke-width="3" />
               <polygon points="79,68 90,90 68,90" fill="#FFF02A" stroke="#18181B" stroke-width="3" stroke-linejoin="round" />
             </svg>
-            <span id="emptyMessage">Type or paste a URL, text, email, or phone number to generate a QR code.</span>
+            <span id="emptyMessage">Type or paste a URL, text, email, phone number, or attach a photo to generate a QR code.</span>
           </div>
         </div>
 
@@ -1571,15 +1750,35 @@
       emojis: "openmoji",
     };
 
+    const DEFAULT_PHOTO_API_BASE = "https://qr-code-generator-755831889103.asia-south1.run.app";
+    const PHOTO_API_BASE =
+      window.location.hostname.endsWith(".run.app") ||
+      window.location.hostname.endsWith(".cloud.run") ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+        ? ""
+        : DEFAULT_PHOTO_API_BASE;
+
     let activeCat = "stickers";
     let selectedItem = null; // { id, label, svg?, url? }
     let customLogoImg = null;
+    let attachedPhoto = null;
+    let photoThumbObjectUrl = "";
+    let activePhotoUploadId = 0;
     let imgCache = new Map();
     let cropper = null;
     let lastPayload = "";
     let renderTimer = null;
 
     const contentInput = document.getElementById("contentInput");
+    const photoAttachZone = document.getElementById("photoAttachZone");
+    const photoContentInput = document.getElementById("photoContentInput");
+    const photoCard = document.getElementById("photoCard");
+    const photoThumbImg = document.getElementById("photoThumbImg");
+    const photoFileName = document.getElementById("photoFileName");
+    const photoStatusText = document.getElementById("photoStatusText");
+    const photoOpenLink = document.getElementById("photoOpenLink");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
     const clearRow = document.getElementById("clearRow");
     const clearContentBtn = document.getElementById("clearContentBtn");
     const detectBadge = document.getElementById("detectBadge");
@@ -1600,8 +1799,8 @@
 
     const fgColor = document.getElementById("fgColor");
     const bgColor = document.getElementById("bgColor");
-    const fgHex = document.getElementById("fgHex");
-    const bgHex = document.getElementById("bgHex");
+    const fgHexInput = document.getElementById("fgHexInput");
+    const bgHexInput = document.getElementById("bgHexInput");
     const contrastWarn = document.getElementById("contrastWarn");
     const captionInput = document.getElementById("captionInput");
 
@@ -1624,6 +1823,9 @@
     function parseSmartContent(raw) {
       const val = raw.trim();
       if (!val) return { type: "EMPTY", payload: "" };
+      if (attachedPhoto && val === attachedPhoto.viewUrl) {
+        return { type: "PHOTO", payload: val };
+      }
       if (/^WIFI:/i.test(val)) return { type: "WI-FI", payload: val };
       if (/^mailto:/i.test(val)) return { type: "EMAIL", payload: val };
       if (/^tel:/i.test(val)) return { type: "PHONE", payload: val };
@@ -1810,19 +2012,30 @@
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     }
 
-    function syncColorLabels() {
-      fgHex.textContent = fgColor.value.toUpperCase();
-      bgHex.textContent = bgColor.value.toUpperCase();
-      contrastWarn.classList.toggle("visible", getContrastRatio(fgColor.value, bgColor.value) < 3.0);
+    function normalizeHex(raw) {
+      const cleaned = String(raw || "").trim().replace(/^#/, "");
+      if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+        const expanded = cleaned
+          .split("")
+          .map((c) => c + c)
+          .join("");
+        return `#${expanded.toUpperCase()}`;
+      }
+      if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+        return `#${cleaned.toUpperCase()}`;
+      }
+      return null;
     }
 
-    document.getElementById("swapColorsBtn").addEventListener("click", () => {
-      const temp = fgColor.value;
-      fgColor.value = bgColor.value;
-      bgColor.value = temp;
-      syncColorLabels();
-      scheduleRender();
-    });
+    function syncColorLabels(skipActiveInput = false) {
+      if (!skipActiveInput || document.activeElement !== fgHexInput) {
+        fgHexInput.value = fgColor.value.toUpperCase();
+      }
+      if (!skipActiveInput || document.activeElement !== bgHexInput) {
+        bgHexInput.value = bgColor.value.toUpperCase();
+      }
+      contrastWarn.classList.toggle("visible", getContrastRatio(fgColor.value, bgColor.value) < 3.0);
+    }
 
     async function loadItemImage(item) {
       if (!item) return null;
@@ -1945,7 +2158,10 @@
     }
 
     function updateClearVisibility() {
-      clearRow.classList.toggle("hidden", contentInput.value.trim().length === 0);
+      clearRow.classList.toggle(
+        "hidden",
+        contentInput.value.trim().length === 0 && !attachedPhoto,
+      );
     }
 
     async function renderPreview() {
@@ -1960,7 +2176,7 @@
       if (!payload) {
         qrFrame.classList.remove("visible");
         emptyState.classList.remove("hidden");
-        emptyMessage.textContent = "Type or paste a URL, text, email, or phone number to generate a QR code.";
+        emptyMessage.textContent = "Type or paste a URL, text, email, phone number, or attach a photo to generate a QR code.";
         setActionsEnabled(false);
         return;
       }
@@ -1992,6 +2208,221 @@
       }, 2600);
     }
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const comma = result.indexOf(",");
+          resolve(comma >= 0 ? result.slice(comma + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("Could not read image"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function loadBrowserImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("Invalid or unreadable image file"));
+        };
+        img.src = url;
+      });
+    }
+
+    function canvasToBlob(canvas, type, quality) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), type, quality);
+      });
+    }
+
+    async function optimizeImageForUpload(file) {
+      const MAX_BYTES = 720 * 1024;
+      const directAllowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+      const img = await loadBrowserImage(file);
+      const natW = img.naturalWidth || img.width || 1;
+      const natH = img.naturalHeight || img.height || 1;
+
+      if (file.size <= MAX_BYTES && directAllowed.includes(file.type)) {
+        const dataBase64 = await blobToBase64(file);
+        return {
+          mimeType: file.type,
+          dataBase64,
+          width: natW,
+          height: natH,
+        };
+      }
+
+      const attempts = [
+        { maxSide: 1600, mime: "image/webp", qualities: [0.88, 0.78, 0.68, 0.56] },
+        { maxSide: 1600, mime: "image/jpeg", qualities: [0.85, 0.74, 0.62, 0.5] },
+        { maxSide: 1080, mime: "image/webp", qualities: [0.76, 0.62, 0.48] },
+        { maxSide: 1080, mime: "image/jpeg", qualities: [0.74, 0.6, 0.46] },
+      ];
+
+      for (const pass of attempts) {
+        const scale = Math.min(1, pass.maxSide / Math.max(natW, natH));
+        const w = Math.max(1, Math.round(natW * scale));
+        const h = Math.max(1, Math.round(natH * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (pass.mime === "image/jpeg") {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+
+        for (const q of pass.qualities) {
+          const blob = await canvasToBlob(canvas, pass.mime, q);
+          if (blob && blob.size <= MAX_BYTES && directAllowed.includes(blob.type)) {
+            const dataBase64 = await blobToBase64(blob);
+            return {
+              mimeType: blob.type,
+              dataBase64,
+              width: w,
+              height: h,
+            };
+          }
+        }
+      }
+
+      throw new Error("Photo is too large to fit within the 750 KB limit.");
+    }
+
+    function clearAttachedPhoto({ clearText = false } = {}) {
+      activePhotoUploadId += 1;
+      const prevUrl = attachedPhoto ? attachedPhoto.viewUrl : "";
+      attachedPhoto = null;
+      photoCard.classList.remove("visible");
+      photoOpenLink.classList.add("hidden");
+      photoOpenLink.removeAttribute("href");
+      photoStatusText.classList.remove("error");
+      photoStatusText.textContent = "Ready";
+      photoContentInput.value = "";
+      if (photoThumbObjectUrl) {
+        URL.revokeObjectURL(photoThumbObjectUrl);
+        photoThumbObjectUrl = "";
+      }
+      photoThumbImg.removeAttribute("src");
+      if (clearText && (!prevUrl || contentInput.value.trim() === prevUrl)) {
+        contentInput.value = "";
+      }
+      updateClearVisibility();
+      scheduleRender();
+    }
+
+    async function attachPhotoFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showStatus("Please select an image file.");
+        return;
+      }
+
+      const uploadId = ++activePhotoUploadId;
+      if (photoThumbObjectUrl) {
+        URL.revokeObjectURL(photoThumbObjectUrl);
+      }
+      photoThumbObjectUrl = URL.createObjectURL(file);
+      photoThumbImg.src = photoThumbObjectUrl;
+      photoFileName.textContent = file.name || "Photo";
+      photoStatusText.classList.remove("error");
+      photoStatusText.textContent = "Optimizing photo...";
+      photoOpenLink.classList.add("hidden");
+      photoOpenLink.removeAttribute("href");
+      photoCard.classList.add("visible");
+
+      try {
+        const optimized = await optimizeImageForUpload(file);
+        if (uploadId !== activePhotoUploadId) return;
+
+        photoStatusText.textContent = "Uploading photo...";
+        const res = await fetch(`${PHOTO_API_BASE}/api/photos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mimeType: optimized.mimeType,
+            dataBase64: optimized.dataBase64,
+            fileName: file.name || "photo",
+            width: optimized.width,
+            height: optimized.height,
+          }),
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (uploadId !== activePhotoUploadId) return;
+
+        if (!res.ok || !payload.viewUrl) {
+          throw new Error(payload.error || "Upload failed");
+        }
+
+        attachedPhoto = {
+          id: payload.id,
+          viewUrl: payload.viewUrl,
+          imageUrl: payload.imageUrl,
+          fileName: file.name || "photo",
+        };
+        contentInput.value = payload.viewUrl;
+        photoOpenLink.href = payload.viewUrl;
+        photoOpenLink.classList.remove("hidden");
+        const kb = Math.max(1, Math.round((payload.sizeBytes || 0) / 1024));
+        photoStatusText.textContent = `Photo ready (${kb} KB) • Scan QR to view`;
+        showStatus("Photo ready in QR code.");
+        updateClearVisibility();
+        scheduleRender();
+      } catch (err) {
+        if (uploadId !== activePhotoUploadId) return;
+        console.error(err);
+        attachedPhoto = null;
+        photoStatusText.classList.add("error");
+        photoStatusText.textContent = err.message || "Could not upload photo. Try again.";
+        showStatus("Photo upload failed.");
+      }
+    }
+
+    photoAttachZone.addEventListener("click", () => photoContentInput.click());
+    photoAttachZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        photoContentInput.click();
+      }
+    });
+    photoContentInput.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f) attachPhotoFile(f);
+    });
+
+    [photoAttachZone, contentInput].forEach((el) => {
+      el.addEventListener("dragover", (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+          e.preventDefault();
+          el.classList.add("dragover");
+        }
+      });
+      el.addEventListener("dragleave", () => el.classList.remove("dragover"));
+      el.addEventListener("drop", (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f && f.type.startsWith("image/")) {
+          e.preventDefault();
+          el.classList.remove("dragover");
+          attachPhotoFile(f);
+        } else {
+          el.classList.remove("dragover");
+        }
+      });
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      clearAttachedPhoto({ clearText: true });
+    });
+
     jumpPreviewBtn.addEventListener("click", () => {
       previewCard.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -2001,24 +2432,52 @@
     });
 
     contentInput.addEventListener("input", () => {
+      if (attachedPhoto && contentInput.value.trim() !== attachedPhoto.viewUrl) {
+        clearAttachedPhoto({ clearText: false });
+      }
       updateClearVisibility();
       scheduleRender();
     });
     captionInput.addEventListener("input", scheduleRender);
     clearContentBtn.addEventListener("click", () => {
       contentInput.value = "";
+      clearAttachedPhoto({ clearText: false });
       updateClearVisibility();
       contentInput.focus();
       scheduleRender();
     });
 
     fgColor.addEventListener("input", () => {
-      syncColorLabels();
+      syncColorLabels(false);
       scheduleRender();
     });
     bgColor.addEventListener("input", () => {
-      syncColorLabels();
+      syncColorLabels(false);
       scheduleRender();
+    });
+
+    fgHexInput.addEventListener("input", () => {
+      const parsed = normalizeHex(fgHexInput.value);
+      if (parsed) {
+        fgColor.value = parsed;
+        syncColorLabels(true);
+        scheduleRender();
+      }
+    });
+    fgHexInput.addEventListener("blur", () => {
+      fgHexInput.value = fgColor.value.toUpperCase();
+    });
+
+    bgHexInput.addEventListener("input", () => {
+      const parsed = normalizeHex(bgHexInput.value);
+      if (parsed) {
+        bgColor.value = parsed;
+        syncColorLabels(true);
+        scheduleRender();
+      }
+    });
+    bgHexInput.addEventListener("blur", () => {
+      bgHexInput.value = bgColor.value.toUpperCase();
     });
 
     logoSizeRange.addEventListener("input", () => {

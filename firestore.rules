@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection photos (ID: random URL-safe token) -> fields: mimeType (string), data (bytes), sizeBytes (int <= 768000), fileName (string <= 100), width (int, optional), height (int, optional), createdAt (timestamp)
+// Access Matrix:
+// Collection photos -> get, list, create, update, delete: denied for all browser clients (server-only via Firebase Admin SDK on Cloud Run).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    match /photos/{photoId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

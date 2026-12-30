@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "Photo": {
+      "title": "Shared QR Photo",
+      "description": "Server-managed raster image uploaded by a user to back a shareable QR code photo viewer link.",
+      "type": "object",
+      "properties": {
+        "mimeType": {
+          "type": "string",
+          "description": "Validated image MIME type (image/jpeg, image/png, image/webp, or image/gif).",
+          "maxLength": 32,
+          "pattern": "^image/(jpeg|png|webp|gif)$"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Decoded image size in bytes (1 to 768000)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Sanitized original filename for download.",
+          "maxLength": 100
+        },
+        "width": {
+          "type": "integer",
+          "description": "Image pixel width."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Image pixel height."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["mimeType", "sizeBytes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/photos/{photoId}": {
+      "schema": "Photo",
+      "description": "Server-only collection for uploaded QR photos; direct browser client access is denied."
+    }
+  }
+}
