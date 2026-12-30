@@ -1363,10 +1363,7 @@
         <div class="block">
           <div class="block-head">
             <h2 class="block-title"><span class="step-badge">1</span> Content</h2>
-            <div class="head-actions">
-              <button type="button" id="jumpPreviewBtn" class="mobile-jump-btn hidden">Preview ↓</button>
-              <span id="detectBadge" class="detect-badge empty mono">Waiting</span>
-            </div>
+            <span id="detectBadge" class="detect-badge empty mono">Waiting</span>
           </div>
 
           <textarea
@@ -1408,7 +1405,7 @@
               </div>
             </div>
             <div class="photo-card-actions">
-              <a id="photoOpenLink" class="photo-open-link hidden" target="_blank" rel="noreferrer">Open ↗</a>
+              <a id="photoOpenLink" class="photo-open-link hidden" target="_blank" rel="noreferrer">Preview</a>
               <button type="button" id="removePhotoBtn" class="remove-btn">Remove</button>
             </div>
           </div>
@@ -1551,7 +1548,6 @@
 
         <div class="actions">
           <button class="btn btn-primary" type="button" id="downloadPngBtn">Download PNG</button>
-          <button class="btn btn-primary hidden" type="button" id="cropPhotoBtn">Crop Photo</button>
           <button class="btn" type="button" id="downloadSvgBtn">SVG</button>
           <button class="btn" type="button" id="downloadPdfBtn">PDF</button>
           <button class="btn btn-secondary" type="button" id="copyPngBtn">Copy Image</button>
@@ -1795,12 +1791,10 @@
     let selectedItem = null; // { id, label, svg?, url? }
     let customLogoImg = null;
     let attachedPhoto = null;
-    let attachedSourceFile = null;
     let photoThumbObjectUrl = "";
     let activePhotoUploadId = 0;
     let imgCache = new Map();
     let cropper = null;
-    let cropperMode = "logo";
     let lastPayload = "";
     let renderTimer = null;
 
@@ -1816,9 +1810,7 @@
     const clearRow = document.getElementById("clearRow");
     const clearContentBtn = document.getElementById("clearContentBtn");
     const detectBadge = document.getElementById("detectBadge");
-    const jumpPreviewBtn = document.getElementById("jumpPreviewBtn");
     const jumpEditBtn = document.getElementById("jumpEditBtn");
-    const previewCard = document.getElementById("previewCard");
     const clearMarkBtn = document.getElementById("clearMarkBtn");
     const searchRow = document.getElementById("searchRow");
     const logoSearchInput = document.getElementById("logoSearchInput");
@@ -1847,12 +1839,9 @@
     const logoSizeDisplay = document.getElementById("logoSizeDisplay");
 
     const cropperModal = document.getElementById("cropperModal");
-    const cropperTitle = document.getElementById("cropperTitle");
-    const cropperHint = document.getElementById("cropperHint");
     const cropperImage = document.getElementById("cropperImage");
 
     const downloadPngBtn = document.getElementById("downloadPngBtn");
-    const cropPhotoBtn = document.getElementById("cropPhotoBtn");
     const downloadSvgBtn = document.getElementById("downloadSvgBtn");
     const downloadPdfBtn = document.getElementById("downloadPdfBtn");
     const copyPngBtn = document.getElementById("copyPngBtn");
@@ -2188,11 +2177,7 @@
     }
 
     function setActionsEnabled(enabled) {
-      const photoMode = Boolean(attachedSourceFile);
-      downloadPngBtn.classList.toggle("hidden", photoMode);
-      cropPhotoBtn.classList.toggle("hidden", !photoMode);
       downloadPngBtn.disabled = !enabled;
-      cropPhotoBtn.disabled = !attachedSourceFile;
       downloadSvgBtn.disabled = !enabled;
       downloadPdfBtn.disabled = !enabled;
       copyPngBtn.disabled = !enabled;
@@ -2201,7 +2186,7 @@
     function updateClearVisibility() {
       clearRow.classList.toggle(
         "hidden",
-        contentInput.value.trim().length === 0 && !attachedPhoto && !attachedSourceFile,
+        contentInput.value.trim().length === 0 && !attachedPhoto,
       );
     }
 
@@ -2211,7 +2196,6 @@
       updateClearVisibility();
       detectBadge.textContent = type === "EMPTY" ? "Waiting" : type;
       detectBadge.classList.toggle("empty", type === "EMPTY");
-      jumpPreviewBtn.classList.toggle("hidden", !payload);
       qrFrame.style.background = bgColor.value;
 
       if (!payload) {
@@ -2343,7 +2327,6 @@
       activePhotoUploadId += 1;
       const prevUrl = attachedPhoto ? attachedPhoto.viewUrl : "";
       attachedPhoto = null;
-      attachedSourceFile = null;
       photoCard.classList.remove("visible");
       photoOpenLink.classList.add("hidden");
       photoOpenLink.removeAttribute("href");
@@ -2359,20 +2342,14 @@
         contentInput.value = "";
       }
       updateClearVisibility();
-      setActionsEnabled(Boolean(lastPayload));
       scheduleRender();
     }
 
-    async function attachPhotoFile(file, { preserveSource = false } = {}) {
+    async function attachPhotoFile(file) {
       if (!file || !file.type.startsWith("image/")) {
         showStatus("Please select an image file.");
         return;
       }
-
-      if (!preserveSource) {
-        attachedSourceFile = file;
-      }
-      setActionsEnabled(Boolean(lastPayload));
 
       const uploadId = ++activePhotoUploadId;
       if (photoThumbObjectUrl) {
@@ -2419,7 +2396,9 @@
           fileName: file.name || "photo",
         };
         contentInput.value = payload.viewUrl;
-        photoOpenLink.href = payload.viewUrl;
+        photoOpenLink.href = payload.editToken
+          ? `${payload.viewUrl}#edit=${encodeURIComponent(payload.editToken)}`
+          : payload.viewUrl;
         photoOpenLink.classList.remove("hidden");
         const kb = Math.max(1, Math.round((payload.sizeBytes || 0) / 1024));
         photoStatusText.textContent = `Photo ready (${kb} KB) • Scan QR to view`;
@@ -2435,6 +2414,24 @@
         showStatus("Photo upload failed.");
       }
     }
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || data.type !== "qr-photo-updated" || !attachedPhoto || data.id !== attachedPhoto.id) {
+        return;
+      }
+      const allowedOrigin = PHOTO_API_BASE || window.location.origin;
+      if (event.origin !== allowedOrigin) return;
+      if (data.imageUrl) {
+        attachedPhoto.imageUrl = data.imageUrl;
+        photoThumbImg.src = data.imageUrl;
+      }
+      if (data.sizeBytes) {
+        const kb = Math.max(1, Math.round(data.sizeBytes / 1024));
+        photoStatusText.textContent = `Photo ready (${kb} KB) • Scan QR to view`;
+      }
+      showStatus("Cropped photo updated.");
+    });
 
     photoAttachZone.addEventListener("click", () => photoContentInput.click());
     photoAttachZone.addEventListener("keydown", (e) => {
@@ -2472,16 +2469,12 @@
       clearAttachedPhoto({ clearText: true });
     });
 
-    jumpPreviewBtn.addEventListener("click", () => {
-      previewCard.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
     jumpEditBtn.addEventListener("click", () => {
       document.querySelector(".studio").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     contentInput.addEventListener("input", () => {
-      if ((attachedPhoto || attachedSourceFile) && (!attachedPhoto || contentInput.value.trim() !== attachedPhoto.viewUrl)) {
+      if (attachedPhoto && contentInput.value.trim() !== attachedPhoto.viewUrl) {
         clearAttachedPhoto({ clearText: false });
       }
       updateClearVisibility();
@@ -2534,19 +2527,12 @@
       scheduleRender();
     });
 
-    // Logo & Photo Cropper
-    function openCropperModal(file, mode) {
+    // Logo Upload & Cropper
+    function openLogoFile(file) {
       if (!file || !file.type.startsWith("image/")) {
         showStatus("Please select an image file.");
         return;
       }
-      cropperMode = mode;
-      cropperTitle.textContent = mode === "photo" ? "Crop Photo" : "Crop Logo Square";
-      cropperHint.textContent =
-        mode === "photo"
-          ? "Drag the border lines or corners manually to crop your photo."
-          : "Drag or resize the square crop frame for your center logo.";
-
       const reader = new FileReader();
       reader.onload = (e) => {
         if (cropper) {
@@ -2556,26 +2542,12 @@
         cropperImage.src = e.target.result;
         cropperModal.classList.add("open");
         cropper = new Cropper(cropperImage, {
-          aspectRatio: mode === "photo" ? NaN : 1,
+          aspectRatio: 1,
           viewMode: 1,
-          autoCropArea: mode === "photo" ? 0.9 : 1,
-          guides: true,
-          highlight: true,
-          cropBoxMovable: true,
-          cropBoxResizable: true,
-          responsive: true,
+          autoCropArea: 1,
         });
       };
       reader.readAsDataURL(file);
-    }
-
-    function openLogoFile(file) {
-      openCropperModal(file, "logo");
-    }
-
-    function openPhotoCropper() {
-      if (!attachedSourceFile) return;
-      openCropperModal(attachedSourceFile, "photo");
     }
 
     function closeCropper() {
@@ -2585,8 +2557,6 @@
       }
       cropperModal.classList.remove("open");
     }
-
-    cropPhotoBtn.addEventListener("click", openPhotoCropper);
 
     dropZone.addEventListener("click", () => logoInput.click());
     dropZone.addEventListener("keydown", (e) => {
@@ -2609,38 +2579,6 @@
 
     document.getElementById("applyCropBtn").addEventListener("click", () => {
       if (!cropper) return;
-
-      if (cropperMode === "photo") {
-        const sourceName = (attachedSourceFile && attachedSourceFile.name) || "photo.png";
-        const targetMime =
-          attachedSourceFile && attachedSourceFile.type === "image/png"
-            ? "image/png"
-            : "image/webp";
-        const croppedCanvas = cropper.getCroppedCanvas({
-          maxWidth: 1600,
-          maxHeight: 1600,
-          imageSmoothingEnabled: true,
-          imageSmoothingQuality: "high",
-        });
-        closeCropper();
-        if (!croppedCanvas) return;
-        croppedCanvas.toBlob(
-          (blob) => {
-            if (!blob) {
-              showStatus("Could not crop photo.");
-              return;
-            }
-            const croppedFile = new File([blob], sourceName, {
-              type: blob.type || targetMime,
-            });
-            attachPhotoFile(croppedFile, { preserveSource: true });
-          },
-          targetMime,
-          0.92,
-        );
-        return;
-      }
-
       const cropped = cropper.getCroppedCanvas({ width: 320, height: 320 });
       const dataUrl = cropped.toDataURL("image/png");
       const img = new Image();

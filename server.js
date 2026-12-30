@@ -49,7 +49,7 @@ app.disable("x-powered-by");
 app.use(
   cors({
     origin: "*",
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "OPTIONS"],
     allowedHeaders: ["Content-Type"],
     maxAge: 86400,
   }),
@@ -161,6 +161,69 @@ function getBaseUrl(req) {
   return `${proto}://${host}`;
 }
 
+function hashEditToken(token) {
+  return crypto.createHash("sha256").update(String(token || "")).digest("hex");
+}
+
+function verifyEditToken(provided, expectedHash) {
+  if (
+    typeof provided !== "string" ||
+    !provided ||
+    typeof expectedHash !== "string" ||
+    !expectedHash
+  ) {
+    return false;
+  }
+  const providedBuf = Buffer.from(hashEditToken(provided), "hex");
+  const expectedBuf = Buffer.from(expectedHash, "hex");
+  if (providedBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+}
+
+function parsePhotoPayload(body) {
+  const { mimeType, dataBase64, fileName, width, height } = body || {};
+  if (
+    typeof mimeType !== "string" ||
+    !Object.prototype.hasOwnProperty.call(ALLOWED_MIME_EXT, mimeType)
+  ) {
+    return {
+      error: "Unsupported image format. Use JPG, PNG, WebP, or GIF.",
+    };
+  }
+
+  if (typeof dataBase64 !== "string" || !dataBase64.trim()) {
+    return { error: "Image payload is required." };
+  }
+
+  const cleanB64 = dataBase64.replace(/^data:[^;]+;base64,/i, "").trim();
+  const buffer = Buffer.from(cleanB64, "base64");
+  if (buffer.length === 0 || buffer.length > MAX_IMAGE_BYTES) {
+    return {
+      error: "Image exceeds the 750 KB storage limit after optimization.",
+    };
+  }
+
+  const detectedMime = detectImageMime(buffer);
+  if (!detectedMime || !ALLOWED_MIME_EXT[detectedMime]) {
+    return { error: "Invalid image file bytes." };
+  }
+
+  const ext = ALLOWED_MIME_EXT[detectedMime];
+  const safeWidth =
+    Number.isInteger(width) && width > 0 && width <= 10000 ? width : null;
+  const safeHeight =
+    Number.isInteger(height) && height > 0 && height <= 10000 ? height : null;
+
+  return {
+    detectedMime,
+    ext,
+    buffer,
+    fileName,
+    safeWidth,
+    safeHeight,
+  };
+}
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
@@ -173,50 +236,25 @@ app.post("/api/photos", async (req, res) => {
   }
 
   try {
-    const { mimeType, dataBase64, fileName, width, height } = req.body || {};
-    if (
-      typeof mimeType !== "string" ||
-      !Object.prototype.hasOwnProperty.call(ALLOWED_MIME_EXT, mimeType)
-    ) {
-      return res
-        .status(400)
-        .json({ error: "Unsupported image format. Use JPG, PNG, WebP, or GIF." });
+    const parsed = parsePhotoPayload(req.body);
+    if (parsed.error) {
+      return res.status(400).json({ error: parsed.error });
     }
 
-    if (typeof dataBase64 !== "string" || !dataBase64.trim()) {
-      return res.status(400).json({ error: "Image payload is required." });
-    }
-
-    const cleanB64 = dataBase64.replace(/^data:[^;]+;base64,/i, "").trim();
-    const buffer = Buffer.from(cleanB64, "base64");
-    if (buffer.length === 0 || buffer.length > MAX_IMAGE_BYTES) {
-      return res.status(400).json({
-        error: "Image exceeds the 750 KB storage limit after optimization.",
-      });
-    }
-
-    const detectedMime = detectImageMime(buffer);
-    if (!detectedMime || !ALLOWED_MIME_EXT[detectedMime]) {
-      return res
-        .status(400)
-        .json({ error: "Invalid image file bytes." });
-    }
-
-    const ext = ALLOWED_MIME_EXT[detectedMime];
-    const safeName = sanitizeFileName(fileName, ext);
-    const safeWidth =
-      Number.isInteger(width) && width > 0 && width <= 10000 ? width : null;
-    const safeHeight =
-      Number.isInteger(height) && height > 0 && height <= 10000 ? height : null;
-
+    const safeName = sanitizeFileName(parsed.fileName, parsed.ext);
     const id = crypto.randomBytes(12).toString("base64url");
+    const editToken = crypto.randomBytes(18).toString("base64url");
+    const version = Date.now();
+
     await db.collection("photos").doc(id).set({
-      mimeType: detectedMime,
-      data: buffer,
-      sizeBytes: buffer.length,
+      mimeType: parsed.detectedMime,
+      data: parsed.buffer,
+      sizeBytes: parsed.buffer.length,
       fileName: safeName,
-      width: safeWidth,
-      height: safeHeight,
+      width: parsed.safeWidth,
+      height: parsed.safeHeight,
+      version,
+      editTokenHash: hashEditToken(editToken),
       createdAt: FieldValue.serverTimestamp(),
     });
 
@@ -224,14 +262,85 @@ app.post("/api/photos", async (req, res) => {
     return res.status(201).json({
       id,
       viewUrl: `${baseUrl}/p/${id}`,
-      imageUrl: `${baseUrl}/i/${id}`,
-      sizeBytes: buffer.length,
+      imageUrl: `${baseUrl}/i/${id}?v=${version}`,
+      editToken,
+      sizeBytes: parsed.buffer.length,
+      width: parsed.safeWidth,
+      height: parsed.safeHeight,
+      version,
     });
   } catch (err) {
     console.error("Failed to save photo:", err);
     return res
       .status(500)
       .json({ error: "Could not store photo right now. Please try again." });
+  }
+});
+
+app.put("/api/photos/:id", async (req, res) => {
+  if (!checkUploadRate(req.ip)) {
+    return res
+      .status(429)
+      .json({ error: "Too many photo updates. Please wait a few minutes." });
+  }
+
+  const { id } = req.params;
+  if (!ID_REGEX.test(id)) {
+    return res.status(400).json({ error: "Invalid photo ID." });
+  }
+
+  try {
+    const parsed = parsePhotoPayload(req.body);
+    if (parsed.error) {
+      return res.status(400).json({ error: parsed.error });
+    }
+
+    const docRef = db.collection("photos").doc(id);
+    const snap = await docRef.get();
+    if (!snap.exists) {
+      return res.status(404).json({ error: "Photo not found." });
+    }
+
+    const existing = snap.data() || {};
+    if (!verifyEditToken(req.body?.editToken, existing.editTokenHash)) {
+      return res
+        .status(403)
+        .json({ error: "Not authorized to update this photo." });
+    }
+
+    const safeName = sanitizeFileName(
+      existing.fileName || parsed.fileName || "photo",
+      parsed.ext,
+    );
+    const prevVersion = Number(existing.version) || 0;
+    const version = Math.max(Date.now(), prevVersion + 1);
+
+    await docRef.update({
+      mimeType: parsed.detectedMime,
+      data: parsed.buffer,
+      sizeBytes: parsed.buffer.length,
+      fileName: safeName,
+      width: parsed.safeWidth,
+      height: parsed.safeHeight,
+      version,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+
+    const baseUrl = getBaseUrl(req);
+    return res.json({
+      id,
+      viewUrl: `${baseUrl}/p/${id}`,
+      imageUrl: `${baseUrl}/i/${id}?v=${version}`,
+      sizeBytes: parsed.buffer.length,
+      width: parsed.safeWidth,
+      height: parsed.safeHeight,
+      version,
+    });
+  } catch (err) {
+    console.error("Failed to update photo:", err);
+    return res
+      .status(500)
+      .json({ error: "Could not save cropped photo right now. Please try again." });
   }
 });
 
@@ -268,7 +377,11 @@ app.get("/i/:id", async (req, res) => {
     res.setHeader("Content-Type", mime);
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
-    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    if (typeof req.query.v === "string" && /^\d+$/.test(req.query.v)) {
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    } else {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    }
     if (req.query.download === "1") {
       const safeName = sanitizeFileName(doc.fileName, ext);
       res.setHeader(
@@ -303,11 +416,15 @@ app.get("/p/:id", async (req, res) => {
       doc.width && doc.height ? `${doc.width} × ${doc.height} px` : "";
     const sizeLabel = formatBytes(doc.sizeBytes);
     const metaParts = [dims, sizeLabel].filter(Boolean).join(" • ");
+    const versionParam =
+      Number.isFinite(doc.version) && doc.version > 0 ? `?v=${doc.version}` : "";
+    const imageSrc = `/i/${escapeHtml(id)}${versionParam}`;
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline';",
+      "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src 'self';",
     );
     return res.send(`<!DOCTYPE html>
 <html lang="en">
@@ -323,6 +440,8 @@ app.get("/p/:id", async (req, res) => {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -404,6 +523,9 @@ app.get("/p/:id", async (req, res) => {
       color: var(--muted);
       font-family: "JetBrains Mono", monospace;
     }
+    .meta[hidden] {
+      display: none;
+    }
     .frame {
       background: var(--surface-alt);
       border: 2px solid var(--border);
@@ -445,10 +567,140 @@ app.get("/p/:id", async (req, res) => {
       flex: 1 1 160px;
       color: var(--accent-ink);
       background: var(--accent);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow);
+    }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
     .btn-alt {
       background: var(--surface-alt);
       color: var(--ink);
+    }
+    .viewer-status {
+      margin: 12px 0 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .viewer-status.error {
+      border-color: #b91c1c;
+      color: #b91c1c;
+    }
+    body.dark .viewer-status.error {
+      border-color: #f87171;
+      color: #fca5a5;
+    }
+    .viewer-status[hidden] {
+      display: none;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      padding: clamp(10px, 2.5vw, 20px);
+      background: rgba(24, 24, 27, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal[hidden] {
+      display: none;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100dvh - 20px);
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0px var(--shadow);
+      padding: clamp(14px, 2.5vw, 20px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .crop-hint {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .cropper-stage {
+      width: 100%;
+      height: min(56dvh, 440px);
+      min-height: 200px;
+      background: #18181b;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+    .cropper-stage img {
+      display: block;
+      max-width: 100%;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .cropper-view-box {
+      outline: 2.5px solid #f4d35e;
+      outline-color: rgba(244, 211, 94, 0.95);
+    }
+    .cropper-line {
+      background-color: #f4d35e;
+      opacity: 0.95;
+    }
+    .cropper-point {
+      width: 12px;
+      height: 12px;
+      background-color: #f4d35e;
+      border: 1.5px solid #18181b;
+      border-radius: 2px;
+      opacity: 1;
+    }
+    .cropper-point.point-se {
+      width: 14px;
+      height: 14px;
     }
   </style>
 </head>
@@ -456,22 +708,315 @@ app.get("/p/:id", async (req, res) => {
   <main class="viewer">
     <div class="top">
       <div class="title-wrap">
-        <h1>${fileName}</h1>
-        ${metaParts ? `<p class="meta">${escapeHtml(metaParts)}</p>` : ""}
+        <h1 id="photoTitle">${fileName}</h1>
+        <p class="meta" id="photoMeta"${metaParts ? "" : " hidden"}>${escapeHtml(metaParts)}</p>
       </div>
     </div>
     <div class="frame">
-      <img src="/i/${escapeHtml(id)}" alt="${fileName}" />
+      <img id="viewerImage" src="${imageSrc}" alt="${fileName}" />
     </div>
     <div class="actions">
-      <a class="btn" href="/i/${escapeHtml(id)}?download=1" download="${fileName}">Download Photo</a>
+      <button type="button" class="btn" id="cropBtn">Crop</button>
       <a class="btn btn-alt" href="https://sushanth-patel.github.io/QR-Code-Generator/">Create a QR Code</a>
     </div>
+    <p class="viewer-status" id="viewerStatus" role="status" aria-live="polite" hidden></p>
   </main>
+  <div class="modal" id="cropperModal" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="cropModalTitle">Crop Photo</h2>
+        <button type="button" class="modal-close" id="closeCropModalBtn" aria-label="Close crop dialog">&times;</button>
+      </div>
+      <p class="crop-hint">Drag any border edge or corner handle to manually adjust your crop area.</p>
+      <div class="cropper-stage">
+        <img id="cropImage" alt="${fileName} crop workspace" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-alt" id="cancelCropBtn">Cancel</button>
+        <button type="button" class="btn" id="applyCropBtn">Apply Crop</button>
+      </div>
+    </div>
+  </div>
   <script>
     if (localStorage.getItem("darkMode") === "on" || (localStorage.getItem("darkMode") === null && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
       document.body.classList.add("dark");
     }
+
+    (function () {
+      var photoId = ${JSON.stringify(id)};
+      var viewerImage = document.getElementById("viewerImage");
+      var photoMeta = document.getElementById("photoMeta");
+      var viewerStatus = document.getElementById("viewerStatus");
+      var cropBtn = document.getElementById("cropBtn");
+      var cropModal = document.getElementById("cropperModal");
+      var cropImage = document.getElementById("cropImage");
+      var closeCropModalBtn = document.getElementById("closeCropModalBtn");
+      var cancelCropBtn = document.getElementById("cancelCropBtn");
+      var applyCropBtn = document.getElementById("applyCropBtn");
+      var cropper = null;
+      var isSaving = false;
+
+      function getEditToken() {
+        var hash = window.location.hash || "";
+        if (hash.charAt(0) === "#") hash = hash.slice(1);
+        return new URLSearchParams(hash).get("edit") || "";
+      }
+
+      function formatClientBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return "";
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      function setStatus(message, isError) {
+        if (!message) {
+          viewerStatus.textContent = "";
+          viewerStatus.classList.remove("error");
+          viewerStatus.hidden = true;
+          return;
+        }
+        viewerStatus.textContent = message;
+        viewerStatus.classList.toggle("error", Boolean(isError));
+        viewerStatus.hidden = false;
+      }
+
+      function updateMeta(width, height, sizeBytes) {
+        var parts = [];
+        if (width && height) parts.push(width + " × " + height + " px");
+        var sizeStr = formatClientBytes(sizeBytes);
+        if (sizeStr) parts.push(sizeStr);
+        var text = parts.join(" • ");
+        photoMeta.textContent = text;
+        photoMeta.hidden = !text;
+      }
+
+      function destroyCropper() {
+        if (cropper) {
+          cropper.destroy();
+          cropper = null;
+        }
+      }
+
+      function closeModal() {
+        if (isSaving) return;
+        cropModal.hidden = true;
+        document.body.style.overflow = "";
+        destroyCropper();
+        cropImage.onload = null;
+        cropImage.onerror = null;
+        cropImage.removeAttribute("src");
+        cropBtn.focus();
+      }
+
+      function mountCropper() {
+        destroyCropper();
+        cropper = new Cropper(cropImage, {
+          aspectRatio: NaN,
+          viewMode: 1,
+          dragMode: "move",
+          autoCropArea: 0.85,
+          responsive: true,
+          restore: false,
+          guides: true,
+          center: true,
+          highlight: true,
+          cropBoxMovable: true,
+          cropBoxResizable: true,
+          toggleDragModeOnDblclick: false,
+          background: false,
+        });
+      }
+
+      function openCropModal() {
+        if (typeof Cropper !== "function") {
+          setStatus("Crop tool failed to load. Please refresh the page.", true);
+          return;
+        }
+        setStatus("", false);
+        destroyCropper();
+        cropModal.hidden = false;
+        document.body.style.overflow = "hidden";
+
+        var currentSrc = viewerImage.currentSrc || viewerImage.src;
+        cropImage.onload = function () {
+          cropImage.onload = null;
+          window.requestAnimationFrame(mountCropper);
+        };
+        cropImage.onerror = function () {
+          cropImage.onerror = null;
+          closeModal();
+          setStatus("Unable to load photo into the crop editor.", true);
+        };
+        cropImage.src = currentSrc;
+        if (cropImage.complete && cropImage.naturalWidth > 0) {
+          cropImage.onload = null;
+          window.requestAnimationFrame(mountCropper);
+        }
+      }
+
+      function canvasToBlob(canvas, type, quality) {
+        return new Promise(function (resolve) {
+          canvas.toBlob(function (blob) {
+            resolve(blob || null);
+          }, type, quality);
+        });
+      }
+
+      async function encodeCroppedCanvas(canvas) {
+        var maxBytes = 720 * 1024;
+        var current = canvas;
+        var attempts = [
+          { type: "image/webp", q: 0.92 },
+          { type: "image/webp", q: 0.84 },
+          { type: "image/jpeg", q: 0.88 },
+          { type: "image/jpeg", q: 0.78 },
+          { type: "image/jpeg", q: 0.68 },
+          { type: "image/jpeg", q: 0.56 },
+        ];
+
+        for (var i = 0; i < attempts.length; i += 1) {
+          var blob = await canvasToBlob(current, attempts[i].type, attempts[i].q);
+          if (blob && blob.size <= maxBytes) {
+            return { blob: blob, width: current.width, height: current.height };
+          }
+        }
+
+        for (var round = 0; round < 3; round += 1) {
+          var nextW = Math.max(320, Math.round(current.width * 0.8));
+          var nextH = Math.max(320, Math.round(current.height * 0.8));
+          var scaled = document.createElement("canvas");
+          scaled.width = nextW;
+          scaled.height = nextH;
+          var ctx = scaled.getContext("2d");
+          if (ctx) {
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(current, 0, 0, nextW, nextH);
+          }
+          current = scaled;
+          var fallbackBlob = await canvasToBlob(current, "image/jpeg", 0.76);
+          if (fallbackBlob && fallbackBlob.size <= maxBytes) {
+            return { blob: fallbackBlob, width: current.width, height: current.height };
+          }
+        }
+
+        var lastBlob = await canvasToBlob(current, "image/jpeg", 0.62);
+        return lastBlob
+          ? { blob: lastBlob, width: current.width, height: current.height }
+          : null;
+      }
+
+      function blobToDataUrl(blob) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            resolve(String(reader.result || ""));
+          };
+          reader.onerror = function () {
+            reject(new Error("Could not encode cropped photo."));
+          };
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function setSavingState(saving) {
+        isSaving = saving;
+        applyCropBtn.disabled = saving;
+        cancelCropBtn.disabled = saving;
+        closeCropModalBtn.disabled = saving;
+        applyCropBtn.textContent = saving ? "Saving..." : "Apply Crop";
+      }
+
+      cropBtn.addEventListener("click", openCropModal);
+      closeCropModalBtn.addEventListener("click", closeModal);
+      cancelCropBtn.addEventListener("click", closeModal);
+      cropModal.addEventListener("click", function (event) {
+        if (event.target === cropModal) closeModal();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !cropModal.hidden) {
+          closeModal();
+        }
+      });
+
+      applyCropBtn.addEventListener("click", async function () {
+        if (!cropper || isSaving) return;
+        setSavingState(true);
+        setStatus("", false);
+
+        try {
+          var croppedCanvas = cropper.getCroppedCanvas({
+            maxWidth: 2048,
+            maxHeight: 2048,
+            imageSmoothingQuality: "high",
+          });
+          if (!croppedCanvas || !croppedCanvas.width || !croppedCanvas.height) {
+            throw new Error("Please select a valid crop region.");
+          }
+
+          var encoded = await encodeCroppedCanvas(croppedCanvas);
+          if (!encoded || !encoded.blob) {
+            throw new Error("Unable to prepare cropped image.");
+          }
+
+          var dataUrl = await blobToDataUrl(encoded.blob);
+          var editToken = getEditToken();
+
+          if (editToken) {
+            var response = await fetch("/api/photos/" + encodeURIComponent(photoId), {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                editToken: editToken,
+                mimeType: encoded.blob.type || "image/jpeg",
+                dataBase64: dataUrl,
+                width: encoded.width,
+                height: encoded.height,
+              }),
+            });
+
+            var payload = {};
+            try {
+              payload = await response.json();
+            } catch (_) {
+              payload = {};
+            }
+
+            if (!response.ok) {
+              throw new Error(payload.error || "Unable to save cropped photo.");
+            }
+
+            viewerImage.src = payload.imageUrl || dataUrl;
+            updateMeta(payload.width || encoded.width, payload.height || encoded.height, payload.sizeBytes || encoded.blob.size);
+            if (window.opener && !window.opener.closed) {
+              try {
+                window.opener.postMessage(
+                  {
+                    type: "qr-photo-updated",
+                    id: payload.id || photoId,
+                    imageUrl: payload.imageUrl || viewerImage.src,
+                    sizeBytes: payload.sizeBytes || encoded.blob.size,
+                  },
+                  "*",
+                );
+              } catch (_) {}
+            }
+            setSavingState(false);
+            closeModal();
+            setStatus("Cropped photo saved.", false);
+          } else {
+            viewerImage.src = dataUrl;
+            updateMeta(encoded.width, encoded.height, encoded.blob.size);
+            setSavingState(false);
+            closeModal();
+            setStatus("Cropped locally on this screen.", false);
+          }
+        } catch (err) {
+          setSavingState(false);
+          setStatus(err && err.message ? err.message : "Could not crop photo.", true);
+        }
+      });
+    })();
   </script>
 </body>
 </html>`);
